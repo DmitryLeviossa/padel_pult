@@ -42,7 +42,7 @@ class GenerateMatchResultCardJob < ApplicationJob
     broadcast_online_update(match.tournament)
 
     tg = match.tournament.league.league_telegram_setting
-    if tg&.chat_id.present?
+    if match.tournament.send_match_results_to_telegram? && tg&.chat_id.present?
       TelegramBotService.send_photo(chat_id: tg.chat_id, thread_id: tg.match_results_thread_id, image_path: tmp_path)
     end
   ensure

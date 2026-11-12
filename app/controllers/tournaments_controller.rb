@@ -612,7 +612,8 @@ class TournamentsController < ApplicationController
   def tournament_params
     base = params.require(:tournament).permit(
       :name, :start_date, :end_date, :max_participants, :club_id, :type, :description,
-      :groups_count, :pairs_to_bracket, :loser_bracket, :rounds_count, :ranking_method
+      :groups_count, :pairs_to_bracket, :loser_bracket, :rounds_count, :ranking_method,
+      :send_match_results_to_telegram
     )
 
     raw_pp = params.dig(:tournament, :placement_points)

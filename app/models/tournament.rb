@@ -2,24 +2,25 @@
 #
 # Table name: tournaments
 #
-#  id               :bigint           not null, primary key
-#  description      :text
-#  end_date         :datetime         not null
-#  groups_count     :integer
-#  loser_bracket    :boolean          default(FALSE), not null
-#  max_participants :integer          default(16), not null
-#  name             :string           not null
-#  pairs_to_bracket :integer
-#  placement_points :jsonb            not null
-#  ranking_method   :string           default("score_delta"), not null
-#  rounds_count     :integer
-#  start_date       :datetime         not null
-#  status           :string           default("draft"), not null
-#  type             :string           default("olympic"), not null
-#  created_at       :datetime         not null
-#  updated_at       :datetime         not null
-#  club_id          :bigint
-#  league_id        :bigint           not null
+#  id                             :bigint           not null, primary key
+#  description                    :text
+#  end_date                       :datetime         not null
+#  groups_count                   :integer
+#  loser_bracket                  :boolean          default(FALSE), not null
+#  max_participants               :integer          default(16), not null
+#  name                           :string           not null
+#  pairs_to_bracket               :integer
+#  placement_points               :jsonb            not null
+#  ranking_method                 :string           default("score_delta"), not null
+#  rounds_count                   :integer
+#  send_match_results_to_telegram :boolean          default(TRUE), not null
+#  start_date                     :datetime         not null
+#  status                         :string           default("draft"), not null
+#  type                           :string           default("olympic"), not null
+#  created_at                     :datetime         not null
+#  updated_at                     :datetime         not null
+#  club_id                        :bigint
+#  league_id                      :bigint           not null
 #
 # Indexes
 #

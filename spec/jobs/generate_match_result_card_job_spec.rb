@@ -97,6 +97,20 @@ RSpec.describe GenerateMatchResultCardJob, type: :job do
           described_class.new.perform(match.id)
         end
       end
+
+      context 'when tournament has disabled sending results to telegram' do
+        let(:league) { match.tournament.league }
+        let!(:tg_setting) do
+          create(:league_telegram_setting, league: league, chat_id: "-100999", match_results_thread_id: "42")
+        end
+
+        before { match.tournament.update_columns(send_match_results_to_telegram: false) }
+
+        it 'does not call TelegramBotService' do
+          expect(TelegramBotService).not_to receive(:send_photo)
+          described_class.new.perform(match.id)
+        end
+      end
     end
   end
 end
