@@ -29,8 +29,10 @@ Turbo.config.forms.confirm = (message) => {
     modal.show()
   })
 }
-function initTomSelects() {
-  document.querySelectorAll("select.form-select:not(.ts-hidden-accessible)").forEach(el => {
+function initTomSelects(root = document) {
+  root.querySelectorAll("select.form-select:not(.ts-hidden-accessible)").forEach(el => {
+    if (el.closest(".d-none")) return
+
     const isAutoSubmit = !!el.closest("form[data-auto-submit]")
     const options = el.multiple
       ? { plugins: ["remove_button"] }
@@ -43,6 +45,8 @@ function initTomSelects() {
     new window.TomSelect(el, options)
   })
 }
+
+window.initTomSelects = initTomSelects
 
 function initDateTimePickers() {
   const startInput  = document.getElementById("tournament_start_date_picker")

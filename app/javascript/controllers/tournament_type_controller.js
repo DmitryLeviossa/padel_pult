@@ -27,7 +27,17 @@ export default class extends Controller {
   setVisible(target, visible) {
     target.classList.toggle("d-none", !visible)
     target.querySelectorAll("input, select, textarea").forEach(el => {
-      el.disabled = !visible
+      if (el.tomselect) {
+        visible ? el.tomselect.enable() : el.tomselect.disable()
+      } else {
+        el.disabled = !visible
+      }
     })
+
+    // Tom Select measures its control on init. A select inside a hidden block
+    // comes out looking like a plain text field, so build it only once visible.
+    if (visible && typeof window.initTomSelects === "function") {
+      window.initTomSelects(target)
+    }
   }
 }
