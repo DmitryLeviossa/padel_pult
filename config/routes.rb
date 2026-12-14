@@ -55,6 +55,7 @@ Rails.application.routes.draw do
   namespace :admin do
     resources :leagues, only: [:index, :update]
     resources :clubs, only: [:create]
+    resources :tournaments, only: [:update]
   end
 
   resources :tournaments do
