@@ -4,9 +4,9 @@ class Admin::ClubsController < ApplicationController
   def create
     @club = Club.new(club_params)
     if @club.save
-      redirect_to admin_leagues_path, notice: "Клуб создан."
+      redirect_to admin_leagues_path(tab: "clubs"), notice: "Клуб создан."
     else
-      redirect_to admin_leagues_path, alert: @club.errors.full_messages.to_sentence
+      redirect_to admin_leagues_path(tab: "clubs"), alert: @club.errors.full_messages.to_sentence
     end
   end
 

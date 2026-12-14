@@ -16,7 +16,7 @@ RSpec.describe "Admin::Clubs", type: :request do
         club = Club.order(:id).last
         expect(club.name).to eq("Padel House")
         expect(club.address).to eq("ул. Ленина, 1")
-        expect(response).to redirect_to(admin_leagues_path)
+        expect(response).to redirect_to(admin_leagues_path(tab: "clubs"))
         follow_redirect!
         expect(response.body).to include("Клуб создан.")
         expect(response.body).to include("Padel House")
@@ -35,7 +35,7 @@ RSpec.describe "Admin::Clubs", type: :request do
           post admin_clubs_path, params: { club: { name: "" } }
         }.not_to change(Club, :count)
 
-        expect(response).to redirect_to(admin_leagues_path)
+        expect(response).to redirect_to(admin_leagues_path(tab: "clubs"))
         expect(flash[:alert]).to be_present
       end
     end
