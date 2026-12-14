@@ -113,6 +113,6 @@ class LeaguesController < ApplicationController
   end
 
   def league_params
-    params.require(:league).permit(:name, :description, :logo, :online_background, :owner_id, :tournaments_quota)
+    params.require(:league).permit(:name, :description, :logo, :online_background, :owner_id)
   end
 end

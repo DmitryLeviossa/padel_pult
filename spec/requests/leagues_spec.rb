@@ -99,6 +99,27 @@ RSpec.describe "Leagues", type: :request do
     end
   end
 
+  describe "POST /leagues" do
+    it "gives the first league a balance of 5 and ignores a submitted quota" do
+      user = create(:user)
+      sign_in user
+
+      post leagues_path, params: { league: { name: "Первая лига", tournaments_quota: 99 } }
+
+      created = League.find_by!(name: "Первая лига")
+      expect(created.owner).to eq(user)
+      expect(created.tournaments_quota).to eq(5)
+    end
+
+    it "gives a later league a balance of 0" do
+      sign_in owner
+
+      post leagues_path, params: { league: { name: "Вторая лига" } }
+
+      expect(League.find_by!(name: "Вторая лига").tournaments_quota).to eq(0)
+    end
+  end
+
   describe "DELETE /leagues/:id/leave" do
     context "as owner" do
       before { sign_in owner }

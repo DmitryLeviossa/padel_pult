@@ -5,7 +5,7 @@
 #  id                :bigint           not null, primary key
 #  description       :text
 #  name              :string           not null
-#  tournaments_quota :integer          default(5), not null
+#  tournaments_quota :integer          default(0), not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
 #  owner_id          :bigint           not null
@@ -19,6 +19,8 @@
 #  fk_rails_...  (owner_id => users.id)
 #
 class League < ApplicationRecord
+  FIRST_LEAGUE_TOURNAMENTS_QUOTA = 5
+
   belongs_to :owner, class_name: "User"
 
   has_many :tournaments, dependent: :destroy
@@ -33,9 +35,20 @@ class League < ApplicationRecord
 
   validates :tournaments_quota, presence: true, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
+  before_create :assign_default_tournaments_quota
   after_create :add_owner_as_member
 
   private
+
+  def assign_default_tournaments_quota
+    return if attribute_came_from_user?("tournaments_quota")
+
+    self.tournaments_quota = first_league_for_owner? ? FIRST_LEAGUE_TOURNAMENTS_QUOTA : 0
+  end
+
+  def first_league_for_owner?
+    owner_id.present? && !self.class.exists?(owner_id: owner_id)
+  end
 
   def add_owner_as_member
     league_users.create!(user: owner)

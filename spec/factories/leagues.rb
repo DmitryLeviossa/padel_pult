@@ -5,7 +5,7 @@
 #  id                :bigint           not null, primary key
 #  description       :text
 #  name              :string           not null
-#  tournaments_quota :integer          default(5), not null
+#  tournaments_quota :integer          default(0), not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
 #  owner_id          :bigint           not null
