@@ -15,17 +15,14 @@ class Leagues::LeagueInvitationsController < ApplicationController
       next unless user
       next if @league.league_users.exists?(user: user)
 
-      if user.pending_invitation?
-        @league.league_users.create(user: user)
-      else
-        next if @league.league_invitations.exists?(invited_user: user, status: :pending)
-
-        @league.league_invitations.create(invited_user: user, invited_by: current_user)
+      ActiveRecord::Base.transaction do
+        @league.league_invitations.pending.where(invited_user: user).find_each(&:accepted!)
+        @league.league_users.create!(user: user)
       end
     end
 
     redirect_to league_path(@league, anchor: "league-users"),
-      notice: "Приглашения отправлены."
+      notice: "Игроки добавлены в лигу."
   end
 
   private

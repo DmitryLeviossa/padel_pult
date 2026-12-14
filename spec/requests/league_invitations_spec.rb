@@ -9,34 +9,32 @@ RSpec.describe "LeagueInvitations", type: :request do
     context "as league owner" do
       before { sign_in owner }
 
-      it "creates pending invitations for selected users" do
+      it "adds an already registered user to the league immediately" do
         post league_league_invitations_path(league), params: {
           league_invitation: { invited_user_ids: [invitee.id] }
         }
         expect(response).to redirect_to(league_path(league, anchor: "league-users"))
-        expect(LeagueInvitation.count).to eq(1)
-        expect(LeagueInvitation.last).to have_attributes(
-          status: "pending",
-          invited_user: invitee,
-          invited_by: owner
-        )
+        expect(LeagueInvitation.count).to eq(0)
+        expect(league.users.reload).to include(invitee)
       end
 
-      it "can invite multiple users at once" do
+      it "can add multiple users at once" do
         other_invitee = create(:user)
-        post league_league_invitations_path(league), params: {
-          league_invitation: { invited_user_ids: [invitee.id, other_invitee.id] }
-        }
-        expect(LeagueInvitation.count).to eq(2)
-      end
-
-      it "silently skips duplicate invitations" do
-        create(:league_invitation, league: league, invited_user: invitee, invited_by: owner)
         expect {
           post league_league_invitations_path(league), params: {
-            league_invitation: { invited_user_ids: [invitee.id] }
+            league_invitation: { invited_user_ids: [invitee.id, other_invitee.id] }
           }
-        }.not_to change(LeagueInvitation, :count)
+        }.to change(LeagueUser, :count).by(2)
+        expect(league.users.reload).to include(invitee, other_invitee)
+      end
+
+      it "adds a user who already has a pending invitation and marks it accepted" do
+        invitation = create(:league_invitation, league: league, invited_user: invitee, invited_by: owner)
+        post league_league_invitations_path(league), params: {
+          league_invitation: { invited_user_ids: [invitee.id] }
+        }
+        expect(league.users.reload).to include(invitee)
+        expect(invitation.reload.status).to eq("accepted")
       end
 
       it "adds awaiting-registration user directly as member without invitation" do
