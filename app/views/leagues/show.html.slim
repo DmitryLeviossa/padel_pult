@@ -206,7 +206,9 @@
             - used = @league.tournaments.count
             .text-muted.small.mt-1= "Использовано: #{used}"
             hr.my-2
-            .text-muted.small 1 турнир — 1000 ₽. Для пополнения баланса обратитесь к администратору.
+            .text-muted.small
+              | 1 турнир — 1000 ₽. Для пополнения баланса обратитесь к администратору:
+              =< link_to "@dmitry_vladimirovich_gusev", "https://t.me/dmitry_vladimirovich_gusev", target: "_blank", rel: "noopener"
 
         = form_with model: @league, url: league_path(@league), method: :patch do |f|
           .card.mb-4
