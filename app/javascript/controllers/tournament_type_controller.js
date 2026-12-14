@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["mixedConfig", "olympicConfig", "americanoConfig", "roundRobinConfig"]
+  static targets = ["mixedConfig", "olympicConfig", "americanoConfig", "roundRobinConfig", "onlineSlide"]
 
   connect() {
     this.toggle()
@@ -14,6 +14,14 @@ export default class extends Controller {
     this.setVisible(this.olympicConfigTarget, type === "olympic")
     this.setVisible(this.americanoConfigTarget, type === "americano")
     this.setVisible(this.roundRobinConfigTarget, type === "round_robin")
+    this.toggleOnlineSlides(type)
+  }
+
+  toggleOnlineSlides(type) {
+    this.onlineSlideTargets.forEach((el) => {
+      const types = (el.dataset.types || "").split(/\s+/)
+      el.classList.toggle("d-none", !types.includes(type))
+    })
   }
 
   setVisible(target, visible) {

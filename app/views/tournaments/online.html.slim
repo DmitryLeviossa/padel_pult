@@ -1,7 +1,7 @@
 = turbo_stream_from "tournament_#{@tournament.id}_online"
 
 .container-fluid.px-4
-  div data-controller="slideshow" data-slideshow-interval-value="10000"
+  div data-controller="slideshow" data-slideshow-interval-value=@tournament.online_slide_interval_ms
     p#slide-title.slide-title
     div id="tournament_matches"
       = render partial: "tournaments/online_matches", locals: @match_data.to_locals

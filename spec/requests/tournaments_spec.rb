@@ -230,6 +230,9 @@ RSpec.describe "Tournaments", type: :request do
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Редактировать турнир")
         expect(response.body).to include(draft_tournament.name)
+        expect(response.body).to include("Онлайн-страница")
+        expect(response.body).to include('data-types="olympic mixed"')
+        expect(response.body).to match(/class="form-check mb-2 d-none"[^>]*data-types="round_robin"|data-types="round_robin"[^>]*class="form-check mb-2 d-none"/)
       end
 
       it "redirects to tournament for non-draft tournament" do
@@ -284,6 +287,30 @@ RSpec.describe "Tournaments", type: :request do
         rr = create(:tournament, league: league, type: :round_robin)
         patch tournament_path(rr), params: { tournament: { ranking_method: "by_wins" } }
         expect(rr.reload.ranking_method).to eq("by_wins")
+      end
+
+      it "persists online page interval and slide checkboxes" do
+        patch tournament_path(draft_tournament), params: {
+          tournament: {
+            online_slide_interval: 25,
+            online_slides: {
+              standings: "1",
+              rounds: "1",
+              groups: "0",
+              main_bracket: "1",
+              extra_bracket: "0",
+              custom_brackets: "1",
+              match_results: "0"
+            }
+          }
+        }
+
+        draft_tournament.reload
+        expect(draft_tournament.online_slide_interval).to eq(25)
+        expect(draft_tournament.online_slide_enabled?(:groups)).to be(false)
+        expect(draft_tournament.online_slide_enabled?(:extra_bracket)).to be(false)
+        expect(draft_tournament.online_slide_enabled?(:match_results)).to be(false)
+        expect(draft_tournament.online_slide_enabled?(:main_bracket)).to be(true)
       end
     end
 
@@ -365,6 +392,27 @@ RSpec.describe "Tournaments", type: :request do
         expect(response).to have_http_status(:ok)
         expect(response.body.index("PairX")).to be < response.body.index("PairY")
       end
+    end
+  end
+
+  describe "GET /tournaments/:id/online" do
+    let(:tournament) { create(:tournament, :active, league: league) }
+
+    it "shows the main bracket and the default slide interval" do
+      get online_tournament_path(tournament)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("Основной турнир")
+      expect(response.body).to include('data-slideshow-interval-value="10000"')
+    end
+
+    it "hides a disabled slide and uses the configured interval" do
+      tournament.update!(online_slide_interval: 20, online_slides: { "main_bracket" => false })
+
+      get online_tournament_path(tournament)
+
+      expect(response.body).not_to include("Основной турнир")
+      expect(response.body).to include('data-slideshow-interval-value="20000"')
     end
   end
 end

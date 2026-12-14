@@ -9,6 +9,8 @@
 #  loser_bracket                  :boolean          default(FALSE), not null
 #  max_participants               :integer          default(16), not null
 #  name                           :string           not null
+#  online_slide_interval          :integer          default(10), not null
+#  online_slides                  :jsonb            not null
 #  pairs_to_bracket               :integer
 #  placement_points               :jsonb            not null
 #  ranking_method                 :string           default("score_delta"), not null

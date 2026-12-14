@@ -1,25 +1,33 @@
 - if (tournament.active? || tournament.completed?) && matches.any?
   - if tournament.round_robin?
-    = render partial: "tournaments/tv_round_robin_results_slide", locals: { matches: matches, tournament: tournament }
-    = render partial: "tournaments/tv_round_robin_rounds_slides", locals: { matches: matches, tournament: tournament }
+    - if tournament.online_slide_enabled?(:standings)
+      = render partial: "tournaments/tv_round_robin_results_slide", locals: { matches: matches, tournament: tournament }
+    - if tournament.online_slide_enabled?(:rounds)
+      = render partial: "tournaments/tv_round_robin_rounds_slides", locals: { matches: matches, tournament: tournament }
   - elsif tournament.olympic?
-    - if bracket_rounds.any?
+    - if tournament.online_slide_enabled?(:main_bracket) && bracket_rounds.any?
       = render partial: "tournaments/tv_bracket_slide", locals: { bracket_rounds: bracket_rounds, third_place_match: third_place_match, slide_title: "Основной турнир" }
-    - if loser_bracket_rounds&.any?
+    - if tournament.online_slide_enabled?(:extra_bracket) && loser_bracket_rounds&.any?
       = render partial: "tournaments/tv_bracket_slide", locals: { bracket_rounds: loser_bracket_rounds, third_place_match: loser_third_place_match, slide_title: "Доп. турнир" }
   - elsif tournament.mixed?
-    = render partial: "tournaments/tv_group_slide", locals: { groups: group_data, tournament: tournament }
-    - if bracket_rounds.any?
+    - if tournament.online_slide_enabled?(:groups)
+      = render partial: "tournaments/tv_group_slide", locals: { groups: group_data, tournament: tournament }
+    - if tournament.online_slide_enabled?(:main_bracket) && bracket_rounds.any?
       = render partial: "tournaments/tv_bracket_slide", locals: { bracket_rounds: bracket_rounds, third_place_match: third_place_match, slide_title: "Основной турнир", bracket_slot_labels: bracket_slot_labels }
-    - if loser_bracket_rounds&.any?
+    - if tournament.online_slide_enabled?(:extra_bracket) && loser_bracket_rounds&.any?
       = render partial: "tournaments/tv_bracket_slide", locals: { bracket_rounds: loser_bracket_rounds, third_place_match: loser_third_place_match, slide_title: "Доп. турнир" }
-  - custom_bracket_data&.each do |data|
-    - if data[:rounds].any?
-      = render partial: "tournaments/tv_bracket_slide", locals: { bracket_rounds: data[:rounds], third_place_match: data[:third_place], slide_title: data[:bracket].name }
-  - if custom_group_data&.any?
+  - if tournament.online_slide_enabled?(:custom_brackets)
+    - custom_bracket_data&.each do |data|
+      - if data[:rounds].any?
+        = render partial: "tournaments/tv_bracket_slide", locals: { bracket_rounds: data[:rounds], third_place_match: data[:third_place], slide_title: data[:bracket].name }
+  - if tournament.online_slide_enabled?(:groups) && custom_group_data&.any?
     = render partial: "tournaments/tv_custom_groups_slide", locals: { custom_group_data: custom_group_data, tournament: tournament }
-  - result_card_matches&.each_slice(6) do |group|
-    = render partial: "tournaments/tv_results_slide", locals: { matches: group }
+  - if tournament.online_slide_enabled?(:match_results)
+    - result_card_matches&.each_slice(6) do |group|
+      = render partial: "tournaments/tv_results_slide", locals: { matches: group }
+  - unless tournament.any_online_slide_enabled?
+    .text-center.py-5
+      p.text-muted.fs-5 Слайды онлайн-страницы отключены
 - else
   .text-center.py-5
     p.text-muted.fs-5 Матчи ещё не начались

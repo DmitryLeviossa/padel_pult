@@ -9,6 +9,8 @@
 #  loser_bracket                  :boolean          default(FALSE), not null
 #  max_participants               :integer          default(16), not null
 #  name                           :string           not null
+#  online_slide_interval          :integer          default(10), not null
+#  online_slides                  :jsonb            not null
 #  pairs_to_bracket               :integer
 #  placement_points               :jsonb            not null
 #  ranking_method                 :string           default("score_delta"), not null
@@ -35,6 +37,42 @@
 require "rails_helper"
 
 RSpec.describe Tournament, type: :model do
+  describe "online page settings" do
+    it "defaults the slide interval to 10 seconds and shows every slide" do
+      tournament = build(:tournament)
+
+      expect(tournament.online_slide_interval).to eq(10)
+      expect(tournament.online_slide_interval_ms).to eq(10_000)
+      expect(tournament.online_slide_enabled?(:main_bracket)).to be(true)
+    end
+
+    it "stores checkbox values and hides a disabled slide" do
+      tournament = build(:tournament)
+      tournament.online_slides = { "standings" => "0", "rounds" => "1", "unknown" => "1" }
+
+      expect(tournament.online_slides).to eq("standings" => false, "rounds" => true)
+      expect(tournament.online_slide_enabled?(:standings)).to be(false)
+      expect(tournament.online_slide_enabled?(:groups)).to be(true)
+    end
+
+    it "rejects an interval outside 5..120" do
+      tournament = build(:tournament, online_slide_interval: 2)
+
+      expect(tournament).not_to be_valid
+      expect(tournament.errors[:online_slide_interval]).to be_present
+    end
+
+    it "offers only the slides that exist for the tournament type" do
+      olympic = build(:tournament, type: :olympic)
+      round_robin = build(:tournament, type: :round_robin)
+
+      expect(olympic.online_slide_option?(:main_bracket)).to be(true)
+      expect(olympic.online_slide_option?(:standings)).to be(false)
+      expect(round_robin.online_slide_option?(:standings)).to be(true)
+      expect(round_robin.online_slide_option?(:main_bracket)).to be(false)
+    end
+  end
+
   describe "ranking_method" do
     it "defaults to score_delta" do
       tournament = build(:tournament)

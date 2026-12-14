@@ -103,6 +103,26 @@
 
   .col-12
     hr
+    h5.mb-3 Онлайн-страница
+    .row.g-3
+      .col-md-4
+        = f.label :online_slide_interval, "Интервал смены слайда, сек", class: "form-label"
+        = f.number_field :online_slide_interval, class: "form-control #{"is-invalid" if tournament.errors[:online_slide_interval].any?}", min: 5, max: 120, step: 1
+        - if tournament.errors[:online_slide_interval].any?
+          .invalid-feedback= tournament.errors[:online_slide_interval].first
+        - else
+          small.form-text.text-muted От 5 до 120 секунд
+      .col-12
+        p.form-label.mb-2 Что показывать
+        - Tournament::ONLINE_SLIDES.each do |key, meta|
+          - types = meta[:types].join(" ")
+          .form-check.mb-2 class=("d-none" unless tournament.online_slide_option?(key)) data-tournament-type-target="onlineSlide" data-types=types
+            = hidden_field_tag "tournament[online_slides][#{key}]", "0", id: nil
+            = check_box_tag "tournament[online_slides][#{key}]", "1", tournament.online_slide_enabled?(key), class: "form-check-input", id: "tournament_online_slides_#{key}"
+            label.form-check-label for="tournament_online_slides_#{key}" = meta[:label]
+
+  .col-12
+    hr
     h5.mb-3 Очки за места
     - if tournament.errors[:placement_points].any?
       .alert.alert-danger

@@ -9,6 +9,8 @@
 #  loser_bracket                  :boolean          default(FALSE), not null
 #  max_participants               :integer          default(16), not null
 #  name                           :string           not null
+#  online_slide_interval          :integer          default(10), not null
+#  online_slides                  :jsonb            not null
 #  pairs_to_bracket               :integer
 #  placement_points               :jsonb            not null
 #  ranking_method                 :string           default("score_delta"), not null
@@ -35,6 +37,16 @@
 class Tournament < ApplicationRecord
   self.inheritance_column = nil
 
+  ONLINE_SLIDES = {
+    "standings" => { label: "Таблица результатов", types: %w[round_robin] },
+    "rounds" => { label: "Раунды", types: %w[round_robin] },
+    "groups" => { label: "Группы", types: %w[round_robin olympic mixed americano] },
+    "main_bracket" => { label: "Основной турнир", types: %w[olympic mixed] },
+    "extra_bracket" => { label: "Доп. турнир", types: %w[olympic mixed] },
+    "custom_brackets" => { label: "Дополнительные сетки", types: %w[round_robin olympic mixed americano] },
+    "match_results" => { label: "Результаты матчей", types: %w[round_robin olympic mixed americano] }
+  }.freeze
+
   belongs_to :league
   belongs_to :club, optional: true
   has_many :brackets, dependent: :destroy
@@ -51,6 +63,8 @@ class Tournament < ApplicationRecord
   validates :groups_count, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :pairs_to_bracket, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :rounds_count, numericality: { only_integer: true, greater_than: 0 }, if: :americano?
+  validates :online_slide_interval,
+            numericality: { only_integer: true, greater_than_or_equal_to: 5, less_than_or_equal_to: 120, message: "должно быть целым числом от 5 до 120" }
   validate :end_date_not_before_start_date
   validate :placement_points_valid
   validate :mixed_config_present, if: :mixed?
@@ -110,6 +124,34 @@ class Tournament < ApplicationRecord
     (n / 2).times.each_with_object({}) do |i, map|
       map[i + 1] = { pair1: slots[i], pair2: slots[n - 1 - i] }
     end
+  end
+
+  def online_slides=(value)
+    hash = value.respond_to?(:to_unsafe_h) ? value.to_unsafe_h : value
+    return super(hash) unless hash.is_a?(Hash)
+
+    caster = ActiveModel::Type::Boolean.new
+    normalized = hash.stringify_keys.slice(*ONLINE_SLIDES.keys).transform_values { |v| caster.cast(v) }
+    super(normalized)
+  end
+
+  def online_slide_enabled?(key)
+    slides = online_slides || {}
+    return true unless slides.key?(key.to_s)
+
+    ActiveModel::Type::Boolean.new.cast(slides[key.to_s])
+  end
+
+  def online_slide_option?(key)
+    ONLINE_SLIDES.dig(key.to_s, :types)&.include?(type) || false
+  end
+
+  def any_online_slide_enabled?
+    ONLINE_SLIDES.any? { |key, meta| meta[:types].include?(type) && online_slide_enabled?(key) }
+  end
+
+  def online_slide_interval_ms
+    online_slide_interval.to_i * 1000
   end
 
   def self.ransackable_attributes(_auth_object = nil)
