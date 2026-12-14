@@ -1,9 +1,45 @@
 require "rails_helper"
 
 RSpec.describe "Admin::Leagues", type: :request do
+  include ActiveSupport::Testing::TimeHelpers
+
   let(:admin) { create(:user, id: 1) }
   let(:other) { create(:user) }
   let(:league) { create(:league) }
+
+  describe "GET /admin/leagues" do
+    context "as admin" do
+      before { sign_in admin }
+
+      it "shows a finance pie for tournaments created in the selected period" do
+        travel_to(Time.zone.local(2026, 12, 14, 12)) do
+          priced = create(:league, name: "Москва", owner: other, price: 2000, tournaments_quota: 5)
+          create(:tournament, league: priced)
+          older = create(:tournament, league: priced)
+          older.update_column(:created_at, Time.zone.local(2026, 11, 10, 12))
+
+          get admin_leagues_path(tab: "statistics", period: "current_month")
+        end
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Статистика")
+        expect(response.body).to include("Москва")
+        expect(response.body).to include("finance-pie")
+        expect(response.body).to include("2 000 ₽")
+        expect(response.body).to include("1 турнир")
+        expect(response.body).not_to include("4 000 ₽")
+      end
+    end
+
+    context "as non-admin" do
+      before { sign_in other }
+
+      it "redirects to root" do
+        get admin_leagues_path
+        expect(response).to redirect_to(root_path)
+      end
+    end
+  end
 
   describe "PATCH /admin/leagues/:id" do
     context "as admin" do

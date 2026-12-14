@@ -5,6 +5,7 @@ class Admin::LeaguesController < ApplicationController
     @leagues = League.includes(:owner).left_joins(:tournaments).select("leagues.*, COUNT(tournaments.id) AS tournaments_count").group("leagues.id").order(:name)
     @users = User.where(invitation_token: nil).order(created_at: :desc)
     @clubs = Club.order(:name)
+    @finance = Admin::FinanceStatistics.call(period: params[:period], from: params[:from], to: params[:to])
   end
 
   def update
