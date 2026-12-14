@@ -69,6 +69,61 @@ RSpec.describe Match, type: :model do
     end
   end
 
+  describe "#result_card_label" do
+    let(:tournament) { create(:tournament, type: :mixed, groups_count: 2, pairs_to_bracket: 4) }
+
+    it "includes the main bracket name for a mixed tournament" do
+      final = tournament.matches.bracket.find_by!(round_number: 3, position: 1)
+      semi = tournament.matches.bracket.find_by!(round_number: 2, position: 1)
+      third = tournament.matches.bracket.find_by!(round_number: 3, position: 2)
+      opening = tournament.matches.bracket.find_by!(round_number: 1, position: 1)
+
+      expect(final.result_card_label).to eq("Основной турнир · Финал")
+      expect(semi.result_card_label).to eq("Основной турнир · Полуфинал")
+      expect(third.result_card_label).to eq("Основной турнир · Матч за 3-е место")
+      expect(opening.result_card_label).to eq("Основной турнир · Раунд 1")
+    end
+
+    it "uses a custom bracket name" do
+      bracket = tournament.brackets.create!(
+        bracket_type: :bracket, group_number: 1, name: "Сетка новичков", pairs_count: 4
+      )
+      bracket.matches.create!(tournament: tournament, round_number: 1, position: 1, status: :pending)
+      final = bracket.matches.create!(tournament: tournament, round_number: 2, position: 1, status: :pending)
+
+      expect(final.result_card_label).to eq("Сетка новичков · Финал")
+    end
+
+    it "keeps the group letter when the group has no name" do
+      group = tournament.brackets.find_by!(bracket_type: "group", group_number: 2)
+      match = group.matches.find_by!(round_number: 1, position: 1)
+
+      expect(match.result_card_label).to eq("Групповой этап · Группа Б")
+    end
+
+    it "uses a custom group name" do
+      group = tournament.brackets.find_by!(bracket_type: "group", group_number: 1)
+      group.update!(name: "Новички")
+      match = group.matches.find_by!(round_number: 1, position: 1)
+
+      expect(match.result_card_label).to eq("Новички")
+    end
+
+    it "keeps the extra-bracket label" do
+      bracket = tournament.brackets.create!(bracket_type: :loser_bracket, group_number: 0)
+      match = bracket.matches.create!(tournament: tournament, round_number: 2, position: 1, status: :pending)
+
+      expect(match.result_card_label).to eq("Доп. турнир · Раунд 2")
+    end
+
+    it "does not prefix an olympic bracket" do
+      olympic = create(:tournament)
+      final = olympic.matches.bracket.find_by!(round_number: 3, position: 1)
+
+      expect(final.result_card_label).to eq("Финал")
+    end
+  end
+
   describe "#sets_won_by_pair1" do
     it "counts sets where pair1 scored higher" do
       match = create(:match)

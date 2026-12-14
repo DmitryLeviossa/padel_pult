@@ -34,6 +34,8 @@
 #  fk_rails_...  (winner_id => pairs.id)
 #
 class Match < ApplicationRecord
+  GROUP_LETTERS = %w[А Б В Г Д Е Ж З И К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Э Ю Я].freeze
+
   belongs_to :tournament
   belongs_to :bracket
   has_one_attached :result_card_image
@@ -120,7 +122,44 @@ class Match < ApplicationRecord
     match_sets.map { |s| "#{s.pair1_score}:#{s.pair2_score}" }.join(", ")
   end
 
+  def result_card_label
+    if group_stage?
+      return bracket.name if bracket.name.present?
+
+      letter = GROUP_LETTERS[group_number - 1] || group_number.to_s
+      return "Групповой этап · Группа #{letter}"
+    end
+
+    title = bracket.name.presence
+    title ||= "Доп. турнир" if loser_bracket?
+    title ||= "Основной турнир" if tournament.mixed? && bracket?
+
+    round_part =
+      if loser_bracket? && bracket.name.blank?
+        "Раунд #{round_number}"
+      else
+        result_card_round_part
+      end
+
+    [ title, round_part ].compact.join(" · ")
+  end
+
   private
+
+  def result_card_round_part
+    total = bracket.matches.maximum(:round_number).to_i
+    round_num = round_number.to_i
+
+    if round_num == total && position == 2
+      "Матч за 3-е место"
+    elsif round_num == total
+      "Финал"
+    elsif round_num == total - 1 && total >= 2
+      "Полуфинал"
+    else
+      "Раунд #{round_num}"
+    end
+  end
 
   # Round-robin invariants (each pair meets every other pair exactly once,
   # and never plays two matches in the same round) only hold for brackets
