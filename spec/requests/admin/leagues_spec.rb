@@ -25,6 +25,17 @@ RSpec.describe "Admin::Leagues", type: :request do
         expect(response).to have_http_status(:no_content)
         expect(league.reload.tournaments_quota).to eq(0)
       end
+
+      it "updates price and returns 204" do
+        patch admin_league_path(league), params: { league: { price: 2500 } }
+        expect(response).to have_http_status(:no_content)
+        expect(league.reload.price).to eq(2500)
+      end
+
+      it "returns 422 for negative price" do
+        patch admin_league_path(league), params: { league: { price: -1 } }
+        expect(response).to have_http_status(:unprocessable_entity)
+      end
     end
 
     context "as non-admin" do

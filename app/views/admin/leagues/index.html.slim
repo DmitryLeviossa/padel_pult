@@ -32,6 +32,7 @@
                   th Владелец
                   th.text-center Турниров
                   th.text-center style="width: 160px;" Квота турниров
+                  th.text-center style="width: 160px;" Цена
               tbody
                 - @leagues.each do |league|
                   tr
@@ -47,6 +48,16 @@
                             min: 1, max: 999,
                             class: "form-control form-control-sm text-center",
                             style: "width: 80px; display: inline-block;",
+                            data: { action: "change->admin-quota#save", "admin-quota-target": "input" }
+                        span.ms-2.text-success.d-none data-admin-quota-target="saved" ✓
+                    td.text-center
+                      = form_with url: admin_league_path(league), method: :patch, scope: :league,
+                          data: { controller: "admin-quota", turbo: true } do |f|
+                        = f.number_field :price,
+                            value: league.price,
+                            min: 0,
+                            class: "form-control form-control-sm text-center",
+                            style: "width: 90px; display: inline-block;",
                             data: { action: "change->admin-quota#save", "admin-quota-target": "input" }
                         span.ms-2.text-success.d-none data-admin-quota-target="saved" ✓
 

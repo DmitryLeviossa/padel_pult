@@ -9,7 +9,7 @@ class Admin::LeaguesController < ApplicationController
 
   def update
     @league = League.find(params[:id])
-    if @league.update(quota_params)
+    if @league.update(league_params)
       head :no_content
     else
       head :unprocessable_entity
@@ -22,7 +22,7 @@ class Admin::LeaguesController < ApplicationController
     redirect_to root_path, alert: "Нет доступа." unless current_user&.id == 1
   end
 
-  def quota_params
-    params.require(:league).permit(:tournaments_quota)
+  def league_params
+    params.require(:league).permit(:tournaments_quota, :price)
   end
 end

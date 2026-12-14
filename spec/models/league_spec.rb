@@ -5,6 +5,7 @@
 #  id                :bigint           not null, primary key
 #  description       :text
 #  name              :string           not null
+#  price             :integer          default(1000), not null
 #  tournaments_quota :integer          default(0), not null
 #  created_at        :datetime         not null
 #  updated_at        :datetime         not null
@@ -21,6 +22,12 @@
 require "rails_helper"
 
 RSpec.describe League, type: :model do
+  describe "price" do
+    it "defaults to 1000" do
+      expect(create(:league).price).to eq(1000)
+    end
+  end
+
   describe "callbacks" do
     it "adds the owner as a league member on create" do
       league = create(:league)
