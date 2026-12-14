@@ -205,13 +205,17 @@
             td= ru_datetime(pair.created_at)
             td
               - if @tournament.league.owner == current_user
-                = form_with url: tournament_pair_path(@tournament, pair), method: :patch, multipart: true, data: {turbo: false} do |f|
-                  label style="cursor:pointer;display:block;"
-                    = file_field_tag "pair[photo]", accept: "image/*", class: "d-none", onchange: "this.form.submit()"
-                    - if pair.photo.attached?
-                      = image_tag pair.photo.variant(resize_to_fill: [80, 80]), class: "rounded", style: "width:40px;height:40px;object-fit:cover;"
-                    - else
-                      i.bi.bi-camera.text-muted style="font-size:1.2rem;" title="Загрузить фото пары"
+                .d-flex.align-items-center.gap-2
+                  = form_with url: tournament_pair_path(@tournament, pair), method: :patch, multipart: true, data: {turbo: false} do |f|
+                    label style="cursor:pointer;display:block;margin:0;"
+                      = file_field_tag "pair[photo]", accept: "image/*", class: "d-none", onchange: "this.form.submit()"
+                      - if pair.photo.attached?
+                        = image_tag pair.photo.variant(resize_to_fill: [80, 80]), class: "rounded", style: "width:40px;height:40px;object-fit:cover;"
+                      - else
+                        i.bi.bi-camera.text-muted style="font-size:1.2rem;" title="Загрузить фото пары"
+                  - if pair.photo.attached?
+                    = link_to photo_preview_tournament_pair_path(@tournament, pair), target: "_blank", rel: "noopener", class: "text-secondary", title: "Предпросмотр на карточке результата", style: "line-height:1;" do
+                      i.bi.bi-eye style="font-size:1.15rem;"
               - elsif pair.photo.attached?
                 = image_tag pair.photo.variant(resize_to_fill: [80, 80]), class: "rounded", style: "width:40px;height:40px;object-fit:cover;"
             - if @tournament.registration?

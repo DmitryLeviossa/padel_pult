@@ -3,7 +3,7 @@ html lang="ru"
   head
     meta charset="utf-8"
     meta name="viewport" content="width=device-width,initial-scale=1"
-    title= "Результат — #{@match.tournament.name}"
+    title= (@preview ? "Предпросмотр фото — #{@match.tournament.name}" : "Результат — #{@match.tournament.name}")
     css:
       *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
       body {
@@ -305,7 +305,7 @@ html lang="ru"
       }
       .download-btn:hover { background: rgba(255,255,255,0.22); color: #fff; }
   body
-    - if @match.result_card_image.attached? && params[:source].blank?
+    - if !@preview && @match.result_card_image.attached? && params[:source].blank?
       = image_tag rails_blob_url(@match.result_card_image), alt: "Результат матча", style: "max-width:960px;width:100%;border-radius:20px;display:block;box-shadow:0 24px 80px rgba(0,0,0,0.7);"
     - else
       - tournament = @match.tournament
@@ -316,22 +316,25 @@ html lang="ru"
       - p2_wins = winner_id.present? && winner_id == @match.pair2_id
       - p1_loses = winner_id.present? && !p1_wins
       - p2_loses = winner_id.present? && !p2_wins
-      - total_bracket_rounds = @match.bracket.matches.maximum(:round_number).to_i
-      - round_num = @match.round_number.to_i
-      - ru_letters = %w[А Б В Г Д Е Ж З И К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Э Ю Я]
-      - if @match.group_stage?
-        - group_letter = ru_letters[@match.bracket.group_number - 1] || @match.bracket.group_number.to_s
-        - round_label = "Групповой этап · Группа #{group_letter}"
-      - elsif @match.loser_bracket?
-        - round_label = "Доп. турнир · Раунд #{round_num}"
-      - elsif round_num == total_bracket_rounds && @match.position == 2
-        - round_label = "Матч за 3-е место"
-      - elsif round_num == total_bracket_rounds
-        - round_label = "Финал"
-      - elsif round_num == total_bracket_rounds - 1 && total_bracket_rounds >= 2
-        - round_label = "Полуфинал"
+      - if @preview
+        - round_label = "Предпросмотр"
       - else
-        - round_label = "Раунд #{round_num}"
+        - total_bracket_rounds = @match.bracket.matches.maximum(:round_number).to_i
+        - round_num = @match.round_number.to_i
+        - ru_letters = %w[А Б В Г Д Е Ж З И К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Э Ю Я]
+        - if @match.group_stage?
+          - group_letter = ru_letters[@match.bracket.group_number - 1] || @match.bracket.group_number.to_s
+          - round_label = "Групповой этап · Группа #{group_letter}"
+        - elsif @match.loser_bracket?
+          - round_label = "Доп. турнир · Раунд #{round_num}"
+        - elsif round_num == total_bracket_rounds && @match.position == 2
+          - round_label = "Матч за 3-е место"
+        - elsif round_num == total_bracket_rounds
+          - round_label = "Финал"
+        - elsif round_num == total_bracket_rounds - 1 && total_bracket_rounds >= 2
+          - round_label = "Полуфинал"
+        - else
+          - round_label = "Раунд #{round_num}"
       - set_name_map = %w[ПЕРВЫЙ ВТОРОЙ ТРЕТИЙ ЧЕТВЁРТЫЙ ПЯТЫЙ]
 
       .result-card
@@ -424,6 +427,6 @@ html lang="ru"
                 br
                 - u4 = pair2.player2.user
                 = "#{u4.first_name.present? ? u4.first_name[0] + '. ' : ''}#{u4.last_name}"
-    - if @match.result_card_image.attached?
+    - if !@preview && @match.result_card_image.attached?
       = link_to rails_blob_url(@match.result_card_image, disposition: :attachment), class: "download-btn" do
         | ↓ Скачать картинку

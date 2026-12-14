@@ -150,6 +150,70 @@ RSpec.describe "Pairs", type: :request do
     end
   end
 
+  describe "GET /tournaments/:tournament_id/pairs/:id/photo_preview" do
+    let(:pair) { create(:pair, tournament: registration_tournament, player1: league_user1, player2: league_user2) }
+
+    def attach_photo(record = pair)
+      record.photo.attach(
+        io: File.open(Rails.root.join("spec/fixtures/files/test_image.png")),
+        filename: "test_image.png",
+        content_type: "image/png"
+      )
+    end
+
+    context "as league owner" do
+      before { sign_in owner }
+
+      it "renders the match result card with the uploaded photo" do
+        attach_photo
+
+        get photo_preview_tournament_pair_path(registration_tournament, pair)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Предпросмотр фото")
+        expect(response.body).to include("pair-photo")
+        expect(response.body).to include("T. User")
+      end
+
+      it "shows a preview icon on the tournament page" do
+        attach_photo
+
+        get tournament_path(registration_tournament)
+
+        expect(response.body).to include(photo_preview_tournament_pair_path(registration_tournament, pair))
+        expect(response.body).to include("bi-eye")
+      end
+
+      it "redirects when the pair has no photo" do
+        get photo_preview_tournament_pair_path(registration_tournament, pair)
+
+        expect(response).to redirect_to(tournament_path(registration_tournament))
+      end
+    end
+
+    context "as league member" do
+      before { sign_in member1 }
+
+      it "does not open the preview" do
+        attach_photo
+
+        get photo_preview_tournament_pair_path(registration_tournament, pair)
+
+        expect(response).to redirect_to(tournament_path(registration_tournament))
+      end
+    end
+
+    context "unauthenticated" do
+      it "redirects to sign in" do
+        attach_photo
+
+        get photo_preview_tournament_pair_path(registration_tournament, pair)
+
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+  end
+
   describe "DELETE /tournaments/:tournament_id/pairs/:id" do
     let(:pair) { create(:pair, tournament: registration_tournament, player1: league_user1, player2: league_user2) }
 

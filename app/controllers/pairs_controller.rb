@@ -4,9 +4,9 @@ class PairsController < ApplicationController
   before_action :authorize_registration_open!, only: :create
   before_action :authorize_not_already_registered!, only: :create, unless: :owner_adding_pair?
   before_action :authorize_owner_for_pair_add!, only: :create, if: :owner_adding_pair?
-  before_action :set_pair, only: [ :destroy, :update ]
+  before_action :set_pair, only: [ :destroy, :update, :photo_preview ]
   before_action :authorize_league_owner!, only: :destroy
-  before_action :authorize_owner_for_set!, only: :update
+  before_action :authorize_owner_for_set!, only: [ :update, :photo_preview ]
 
   def create
     if owner_adding_pair?
@@ -44,6 +44,23 @@ class PairsController < ApplicationController
       @pair.update!(seeded: params.dig(:pair, :seeded) == "1")
     end
     redirect_to tournament_path(@tournament)
+  end
+
+  def photo_preview
+    unless @pair.photo.attached?
+      redirect_to tournament_path(@tournament), alert: "У пары нет загруженного фото."
+      return
+    end
+
+    @preview = true
+    @pair1 = @pair
+    @pair2 = nil
+    @match = PhotoPreviewMatch.new(@pair)
+    @match_sets = [
+      PhotoPreviewSet.new(6, 4),
+      PhotoPreviewSet.new(6, 3)
+    ]
+    render "matches/result_card", layout: false
   end
 
   def destroy
@@ -126,5 +143,20 @@ class PairsController < ApplicationController
     unless @tournament.league.owner == current_user
       redirect_to tournament_path(@tournament), alert: "У вас нет прав для выполнения этого действия."
     end
+  end
+
+  PhotoPreviewSet = Struct.new(:pair1_score, :pair2_score)
+
+  class PhotoPreviewMatch
+    def initialize(pair)
+      @pair = pair
+    end
+
+    def tournament = @pair.tournament
+    def winner_id = @pair.id
+    def pair1_id = @pair.id
+    def pair2_id = nil
+    def pair1_score = 2
+    def pair2_score = 0
   end
 end
