@@ -1,28 +1,13 @@
 <svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
   <rect width="512" height="512" rx="108" fill="#21262d"/>
-
-  <g fill="#e6edf3">
-    <rect x="156" y="64" width="188" height="248" rx="94"/>
-    <rect x="222" y="286" width="56" height="156" rx="18"/>
+  <g transform="rotate(-16 256 256)">
+    <rect x="168" y="60" width="176" height="392" rx="64" fill="#e6edf3"/>
+    <circle cx="256" cy="168" r="48" fill="#2f81f7"/>
+    <g fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round">
+      <path d="M232 138 C248 156 248 180 232 198"/>
+      <path d="M280 138 C264 156 264 180 280 198"/>
+    </g>
+    <rect x="204" y="256" width="104" height="48" rx="24" fill="#21262d"/>
+    <rect x="204" y="332" width="104" height="48" rx="24" fill="#21262d"/>
   </g>
-
-  <g fill="#21262d">
-    <circle cx="214" cy="128" r="13"/>
-    <circle cx="250" cy="128" r="13"/>
-    <circle cx="286" cy="128" r="13"/>
-
-    <circle cx="214" cy="168" r="13"/>
-    <circle cx="250" cy="168" r="13"/>
-    <circle cx="286" cy="168" r="13"/>
-
-    <circle cx="214" cy="208" r="13"/>
-    <circle cx="250" cy="208" r="13"/>
-    <circle cx="286" cy="208" r="13"/>
-
-    <circle cx="214" cy="248" r="13"/>
-    <circle cx="250" cy="248" r="13"/>
-    <circle cx="286" cy="248" r="13"/>
-  </g>
-
-  <circle cx="372" cy="268" r="48" fill="#2f81f7"/>
 </svg>
