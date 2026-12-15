@@ -1,11 +1,20 @@
 import { Controller } from "@hotwired/stimulus"
 
+const SWIPE_MIN_DISTANCE = 50
+
 export default class extends Controller {
   static values = { interval: { type: Number, default: 10000 } }
 
   connect() {
     this.currentIndex = 0
     this.timer = null
+    this.swipeStartX = null
+    this.onTouchStart = (event) => this.trackTouchStart(event)
+    this.onTouchEnd = (event) => this.trackTouchEnd(event)
+    this.onTouchCancel = () => { this.swipeStartX = null }
+    document.addEventListener("touchstart", this.onTouchStart, { passive: true })
+    document.addEventListener("touchend", this.onTouchEnd, { passive: true })
+    document.addEventListener("touchcancel", this.onTouchCancel, { passive: true })
     this.init()
 
     const matchesEl = this.element.querySelector("#tournament_matches")
@@ -23,6 +32,9 @@ export default class extends Controller {
   disconnect() {
     clearInterval(this.timer)
     this.observer?.disconnect()
+    document.removeEventListener("touchstart", this.onTouchStart)
+    document.removeEventListener("touchend", this.onTouchEnd)
+    document.removeEventListener("touchcancel", this.onTouchCancel)
   }
 
   init() {
@@ -34,10 +46,7 @@ export default class extends Controller {
 
     this.buildDots()
     this.showSlide(0)
-
-    if (this.slides.length > 1) {
-      this.timer = setInterval(() => this.next(), this.intervalValue)
-    }
+    this.scheduleAutoplay()
   }
 
   buildDots() {
@@ -48,9 +57,8 @@ export default class extends Controller {
       const dot = document.createElement("span")
       dot.className = "slide-dot"
       dot.addEventListener("click", () => {
-        clearInterval(this.timer)
         this.showSlide(i)
-        this.timer = setInterval(() => this.next(), this.intervalValue)
+        this.scheduleAutoplay()
       })
       this.dotsEl.appendChild(dot)
     })
@@ -67,6 +75,65 @@ export default class extends Controller {
   }
 
   next() {
+    if (!this.slides?.length) return
     this.showSlide((this.currentIndex + 1) % this.slides.length)
+  }
+
+  prev() {
+    if (!this.slides?.length) return
+    this.showSlide((this.currentIndex - 1 + this.slides.length) % this.slides.length)
+  }
+
+  scheduleAutoplay() {
+    clearInterval(this.timer)
+    this.timer = null
+    if (this.slides.length > 1) {
+      this.timer = setInterval(() => this.next(), this.intervalValue)
+    }
+  }
+
+  trackTouchStart(event) {
+    if (event.touches.length !== 1 || event.target.closest("a, button, input, textarea, select, .slide-dot")) {
+      this.swipeStartX = null
+      return
+    }
+
+    const touch = event.touches[0]
+    this.swipeStartX = touch.clientX
+    this.swipeStartY = touch.clientY
+    this.swipeScrollEl = this.horizontalScroller(event.target)
+    this.swipeScrollLeft = this.swipeScrollEl ? this.swipeScrollEl.scrollLeft : 0
+  }
+
+  trackTouchEnd(event) {
+    if (this.swipeStartX == null || event.touches.length > 0) return
+
+    const touch = event.changedTouches[0]
+    const dx = touch.clientX - this.swipeStartX
+    const dy = touch.clientY - this.swipeStartY
+    const scrollEl = this.swipeScrollEl
+    const scrollLeft = this.swipeScrollLeft
+    this.swipeStartX = null
+    this.swipeScrollEl = null
+
+    if (!this.slides || this.slides.length <= 1) return
+    if (Math.abs(dx) < SWIPE_MIN_DISTANCE || Math.abs(dx) <= Math.abs(dy)) return
+    if (scrollEl && Math.abs(scrollEl.scrollLeft - scrollLeft) > 6) return
+
+    this.scheduleAutoplay()
+    if (dx < 0) this.next()
+    else this.prev()
+  }
+
+  horizontalScroller(node) {
+    let el = node instanceof Element ? node : node?.parentElement
+    while (el && el !== document.body) {
+      const overflowX = getComputedStyle(el).overflowX
+      if ((overflowX === "auto" || overflowX === "scroll") && el.scrollWidth > el.clientWidth + 4) {
+        return el
+      }
+      el = el.parentElement
+    }
+    return null
   }
 }
