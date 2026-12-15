@@ -1,0 +1,10 @@
+doctype html
+html lang="ru"
+  head
+    meta charset="utf-8"
+    title= current_share_meta.document_title
+    meta name="viewport" content="width=device-width,initial-scale=1"
+    = render "layouts/share_meta"
+    link rel="icon" href="/icon.png" type="image/png"
+  body
+    = yield

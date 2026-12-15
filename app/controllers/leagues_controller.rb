@@ -6,6 +6,7 @@ class LeaguesController < ApplicationController
 
   def show
     @league = League.find(params[:id])
+    @share_metadata = ShareMetadata.for_league(@league, self)
 
     @q_members = @league.league_users.joins(:user).ransack(params[:q_members])
     @league_users = @q_members.result.includes(:user)
@@ -80,6 +81,7 @@ class LeaguesController < ApplicationController
     else
       load_show_resources
       @settings_tab_active = true
+      @share_metadata = ShareMetadata.for_league(@league, self)
       render :show, status: :unprocessable_entity
     end
   end

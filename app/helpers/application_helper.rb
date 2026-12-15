@@ -66,6 +66,10 @@ module ApplicationHelper
     "#{datetime.day} #{RU_MONTHS[datetime.month - 1]} #{datetime.year} г., #{datetime.strftime('%H:%M')}"
   end
 
+  def current_share_meta
+    @share_metadata || (@current_share_meta ||= ShareMetadata.for_app(self))
+  end
+
   def tournament_date_range(tournament)
     s = tournament.start_date
     e = tournament.end_date

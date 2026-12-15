@@ -1,6 +1,7 @@
 class TournamentsController < ApplicationController
   before_action :set_league, only: [ :new, :create ]
   before_action :set_tournament, only: [ :show, :edit, :update, :destroy, :open_registration, :activate, :cancel, :fill_results, :complete, :edit_placements, :update_placements, :online, :auto_assign_pairs, :assign_group_pairs, :seed_bracket, :copy ]
+  before_action :set_tournament_share_metadata, only: [ :show, :online ]
   before_action :authorize_owner!, only: [ :new, :create ]
   before_action :authorize_tournament_owner!, only: [ :edit, :update, :destroy, :open_registration, :activate, :cancel, :fill_results, :complete, :edit_placements, :update_placements, :auto_assign_pairs, :assign_group_pairs, :seed_bracket, :copy ]
   skip_before_action :authenticate_user!, only: [ :online ]
@@ -300,6 +301,11 @@ class TournamentsController < ApplicationController
 
   def set_tournament
     @tournament = Tournament.includes(pairs: [ { player1: :user }, { player2: :user } ]).find(params[:id])
+  end
+
+  def set_tournament_share_metadata
+    page_url = action_name == "online" ? online_tournament_url(@tournament) : tournament_url(@tournament)
+    @share_metadata = ShareMetadata.for_tournament(@tournament, self, page_url: page_url)
   end
 
   def notify_league_users_about_registration
