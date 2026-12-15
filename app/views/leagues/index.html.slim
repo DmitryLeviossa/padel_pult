@@ -22,19 +22,21 @@
   - if @leagues.any?
     .row.row-cols-1.row-cols-md-2.row-cols-lg-3.g-4
       - @leagues.each do |league|
-        .col
-          .card.card-hoverable.h-100
-            - if league.logo.attached?
-              = image_tag league.logo, class: "card-img-top", style: "object-fit: contain; background-color: #111827;"
-            - else
-              = image_tag "/default_league_logo.jpg", class: "card-img-top", style: "object-fit: contain; background-color: #111827;"
+        .col.d-flex
+          .card.card-hoverable.w-100
+            .card-img-top.league-card-media
+              - if league.logo.attached?
+                = image_tag league.logo, alt: league.name
+              - else
+                = image_tag "/default_league_logo.jpg", alt: ""
             .card-body
               .d-flex.align-items-start.gap-2.mb-1
-                h5.card-title.mb-0= link_to league.name, league_path(league), class: "text-decoration-none stretched-link"
+                h5.card-title.mb-0.league-card-title
+                  = link_to league_path(league), class: "text-decoration-none stretched-link" do
+                    span= league.name
                 - if user_signed_in? && league.owner_id == current_user.id
                   span.badge.bg-primary.flex-shrink-0 Владелец
-              - if league.description.present?
-                p.card-text.text-muted= league.description
+              p.card-text.text-muted.league-card-text.mb-0= league.description
             .card-footer.text-muted.small
               = "Создано #{ru_date(league.created_at.to_date)}"
   - else
