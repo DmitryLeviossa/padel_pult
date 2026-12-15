@@ -15,6 +15,11 @@
     }
   }
 
+  .brand-wordmark-link:hover,
+  .brand-wordmark-link:focus {
+    color: var(--color-text-primary);
+  }
+
   .nav-link {
     color: var(--color-text-muted);
     padding: var(--space-2) var(--space-3);
@@ -39,5 +44,40 @@
     &:focus {
       box-shadow: 0 0 0 0.25rem rgba(47, 129, 247, 0.25);
     }
+  }
+}
+
+.brand-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  line-height: 1;
+  color: var(--color-text-primary);
+}
+
+.brand-wordmark-mark {
+  display: block;
+  border-radius: 6px;
+}
+
+.brand-wordmark-name {
+  font-weight: 600;
+  font-size: 1.125rem;
+  letter-spacing: -0.03em;
+  color: var(--color-text-primary);
+}
+
+.brand-wordmark-pult {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -5px;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--color-accent);
   }
 }

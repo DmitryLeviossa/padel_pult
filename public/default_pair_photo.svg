@@ -1,29 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 380">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 420">
+  <rect width="340" height="420" fill="#0c1326"/>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0.5" y2="1">
-      <stop offset="0%" stop-color="#0d2244"/>
-      <stop offset="100%" stop-color="#0c1326"/>
+    <linearGradient id="whiteFill" x1="8" y1="0" x2="236" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fbfcfd"/>
+      <stop offset="0.42" stop-color="#f4f6f8"/>
+      <stop offset="1" stop-color="#c8cfd8"/>
     </linearGradient>
-    <linearGradient id="figL" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#2a3f6a"/>
-      <stop offset="100%" stop-color="#1e3059"/>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="0.6" stop-color="#fff"/>
+      <stop offset="0.8" stop-color="#fff" stop-opacity="0.4"/>
+      <stop offset="0.95" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="figR" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#2a3f6a"/>
-      <stop offset="100%" stop-color="#1e3059"/>
-    </linearGradient>
+    <mask id="fadeMask" maskContentUnits="objectBoundingBox">
+      <rect width="1" height="1" fill="url(#fade)"/>
+    </mask>
+    <filter id="neckBlur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.6"/>
+    </filter>
+    <g id="figure">
+      <path d="M104 150
+               C92 154 82 158 70 166
+               C56 176 40 192 28 210
+               C20 222 16 234 22 246
+               C26 252 36 250 46 242
+               C48 252 50 264 50 280
+               L50 430
+               H190
+               L190 280
+               C190 264 192 252 194 242
+               C204 250 214 252 218 246
+               C224 234 220 222 212 210
+               C200 192 184 176 170 166
+               C158 158 148 154 136 150
+               C124 142 116 142 104 150Z"/>
+      <ellipse cx="120" cy="146" rx="20" ry="10" fill="#000" opacity="0.14" filter="url(#neckBlur)"/>
+      <ellipse cx="120" cy="96" rx="39" ry="48"/>
+    </g>
   </defs>
-
-  <rect width="270" height="380" fill="url(#bg)"/>
-
-  <!-- Left figure -->
-  <circle cx="78" cy="110" r="42" fill="url(#figL)"/>
-  <path d="M-10 420 Q-10 200 78 200 Q166 200 166 420 Z" fill="url(#figL)"/>
-
-  <!-- Right figure -->
-  <circle cx="192" cy="110" r="42" fill="url(#figR)"/>
-  <path d="M104 420 Q104 200 192 200 Q280 200 280 420 Z" fill="url(#figR)"/>
-
-  <!-- Subtle center divider -->
-  <line x1="135" y1="50" x2="135" y2="370" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+  <g mask="url(#fadeMask)">
+    <use href="#figure" fill="#3b8ef7" transform="translate(86 -1)"/>
+    <use href="#figure" fill="url(#whiteFill)"/>
+  </g>
 </svg>

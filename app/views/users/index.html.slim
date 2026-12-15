@@ -23,7 +23,7 @@
               - if user.photo.attached?
                 = image_tag user.photo.variant(resize_to_fill: [400, 500]), style: "width: 100%; height: 100%; object-fit: cover;"
               - else
-                = image_tag "/default_user_photo.svg", style: "width: 100%; height: 100%; object-fit: cover;"
+                = image_tag "/default_user_photo.jpg", style: "width: 100%; height: 100%; object-fit: cover; object-position: top center;"
             .d-flex.flex-column.justify-content-between.flex-grow-1.p-3
               div
                 .d-flex.align-items-center.gap-2

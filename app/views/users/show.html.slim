@@ -9,7 +9,7 @@
         - if @user.photo.attached?
           = image_tag @user.photo.variant(resize_to_fill: [600, 600]), class: "card-img-top", style: "object-fit: cover; aspect-ratio: 1;"
         - else
-          = image_tag "/default_user_photo.svg", class: "card-img-top", style: "object-fit: cover; aspect-ratio: 1;"
+          = image_tag "/default_user_photo.jpg", class: "card-img-top", style: "object-fit: cover; aspect-ratio: 1;"
         .card-body
           - if @user.gender_male?
             span.badge.badge-gender-male.mb-2 М

@@ -1,0 +1,4 @@
+- size = local_assigns.fetch(:size, 28)
+span.brand-wordmark class=local_assigns[:class]
+  = image_tag "/icon.svg", width: size, height: size, alt: "", class: "brand-wordmark-mark"
+  span.brand-wordmark-name= safe_join(["ПАДЕЛ", " ", tag.span("Пульт", class: "brand-wordmark-pult")])

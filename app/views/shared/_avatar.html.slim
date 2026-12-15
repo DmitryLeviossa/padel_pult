@@ -11,4 +11,4 @@
 - if user.photo.attached?
   = image_tag user.photo.variant(resize_to_fill: [size * 2, size * 2]), class: "rounded-circle", style: "width: #{size}px; height: #{size}px; object-fit: cover;"
 - else
-  = image_tag "/default_user_photo.svg", class: "rounded-circle", style: "width: #{size}px; height: #{size}px; object-fit: cover;"
+  = image_tag "/default_user_photo.jpg", class: "rounded-circle", style: "width: #{size}px; height: #{size}px; object-fit: cover;"

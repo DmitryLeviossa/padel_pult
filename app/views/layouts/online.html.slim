@@ -10,6 +10,7 @@ html data-bs-theme="dark"
     link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"
     link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
     link rel="icon" href="/icon.png" type="image/png"
+    link rel="icon" href="/icon.svg" type="image/svg+xml"
     = stylesheet_link_tag "application", "data-turbo-track": "reload"
     = javascript_include_tag "tom-select.min", "data-turbo-track": "reload"
     = javascript_include_tag "flatpickr.min", "data-turbo-track": "reload"
@@ -66,8 +67,7 @@ html data-bs-theme="dark"
           = { "active" => "Активный", "completed" => "Завершён" }.fetch(@tournament.status, @tournament.status)
 
       / App branding
-      .d-flex.align-items-center.gap-2.flex-shrink-0.ms-2
-        = image_tag "/icon.png", width: 32, height: 32, style: "border-radius: 6px; opacity: 0.85;", alt: "ПАДЕЛ Пульт"
-        span.tv-meta ПАДЕЛ Пульт
+      .flex-shrink-0.ms-2
+        = render "shared/wordmark", size: 32
     main.py-4
       = yield
