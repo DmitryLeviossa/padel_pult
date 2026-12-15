@@ -269,15 +269,24 @@ html lang="ru"
       }
       .powered-by {
         margin-top: 22px;
-        font-size: 0.62rem;
+        font-size: 0.78rem;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.18em;
-        color: rgba(255,255,255,0.18);
+        letter-spacing: 0.12em;
+        line-height: 1.45;
+        color: rgba(255,255,255,0.32);
         text-align: center;
       }
       .powered-by span {
-        color: rgba(38,198,218,0.55);
+        color: rgba(38,198,218,0.75);
+      }
+      .brand-logo {
+        display: block;
+        width: 48px;
+        height: 48px;
+        margin-top: 12px;
+        border-radius: 12px;
+        object-fit: contain;
       }
       @media (max-width: 700px) {
         .result-card { grid-template-columns: 1fr; min-height: unset; }
@@ -371,8 +380,10 @@ html lang="ru"
               span.dash —
               span(class=(p2_wins ? "w2" : ""))= @match.pair2_score.to_i
           .powered-by
-            | Создано в&nbsp;
+            | Создано в
+            br
             span Падел Пульт
+          = image_tag "/icon.svg", class: "brand-logo", alt: "Падел Пульт"
 
         / ── Right: Team 2 ──
         .team-panel.team-panel-right class=((p2_wins ? "winner" : (p2_loses ? "loser" : "")))
