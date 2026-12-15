@@ -24,6 +24,18 @@ RSpec.describe "Leagues::LeagueTelegramSettings", type: :request do
         expect(setting.announces_thread_id).to eq("20")
         expect(response).to redirect_to(league_path(league, tab: "settings", anchor: "settings"))
       end
+
+      it "does not create a setting when the chat is already used by another league" do
+        other_league = create(:league)
+        create(:league_telegram_setting, league: other_league, chat_id: "-100999")
+
+        expect {
+          post league_league_telegram_setting_path(league), params: valid_params
+        }.not_to change(LeagueTelegramSetting, :count)
+
+        expect(response).to redirect_to(league_path(league, tab: "settings", anchor: "settings"))
+        expect(flash[:alert]).to eq("ID чата уже используется другой лигой")
+      end
     end
 
     context "as non-owner" do
@@ -51,6 +63,17 @@ RSpec.describe "Leagues::LeagueTelegramSettings", type: :request do
         expect(setting.reload.chat_id).to eq("-100new")
         expect(setting.reload.match_results_thread_id).to eq("42")
         expect(response).to redirect_to(league_path(league, tab: "settings", anchor: "settings"))
+      end
+
+      it "does not update the chat when it is already used by another league" do
+        other_league = create(:league)
+        create(:league_telegram_setting, league: other_league, chat_id: "-100taken")
+
+        patch league_league_telegram_setting_path(league),
+              params: { league_telegram_setting: { chat_id: "-100taken" } }
+
+        expect(setting.reload.chat_id).to eq("-100old")
+        expect(flash[:alert]).to eq("ID чата уже используется другой лигой")
       end
     end
 

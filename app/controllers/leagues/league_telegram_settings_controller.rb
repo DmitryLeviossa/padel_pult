@@ -8,7 +8,7 @@ class Leagues::LeagueTelegramSettingsController < ApplicationController
     if @setting.save
       redirect_to league_path(@league, tab: "settings", anchor: "settings"), notice: "Настройки Telegram сохранены."
     else
-      redirect_to league_path(@league, tab: "settings", anchor: "settings"), alert: "Не удалось сохранить настройки."
+      redirect_to league_path(@league, tab: "settings", anchor: "settings"), alert: setting_error_alert
     end
   end
 
@@ -18,7 +18,7 @@ class Leagues::LeagueTelegramSettingsController < ApplicationController
     if @setting.update(setting_params)
       redirect_to league_path(@league, tab: "settings", anchor: "settings"), notice: "Настройки Telegram сохранены."
     else
-      redirect_to league_path(@league, tab: "settings", anchor: "settings"), alert: "Не удалось сохранить настройки."
+      redirect_to league_path(@league, tab: "settings", anchor: "settings"), alert: setting_error_alert
     end
   end
 
@@ -58,5 +58,9 @@ class Leagues::LeagueTelegramSettingsController < ApplicationController
       :match_results_thread_id,
       :announces_thread_id
     )
+  end
+
+  def setting_error_alert
+    @setting.errors.full_messages.to_sentence.presence || "Не удалось сохранить настройки."
   end
 end

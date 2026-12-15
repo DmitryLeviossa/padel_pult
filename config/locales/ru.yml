@@ -53,3 +53,8 @@ ru:
       - чт
       - пт
       - сб
+  activerecord:
+    attributes:
+      league_telegram_setting:
+        chat_id: "ID чата"
+        league_id: "Лига"

@@ -12,6 +12,7 @@
 #
 # Indexes
 #
+#  index_league_telegram_settings_on_chat_id    (chat_id) UNIQUE
 #  index_league_telegram_settings_on_league_id  (league_id) UNIQUE
 #
 # Foreign Keys
@@ -28,12 +29,29 @@ RSpec.describe LeagueTelegramSetting, type: :model do
     end
   end
 
-  describe "uniqueness" do
+  describe "validations" do
     it "allows only one setting per league" do
       league = create(:league)
-      create(:league_telegram_setting, league: league)
-      duplicate = build(:league_telegram_setting, league: league)
-      expect { duplicate.save! }.to raise_error(ActiveRecord::RecordNotUnique)
+      create(:league_telegram_setting, league: league, chat_id: "-1001")
+      duplicate = build(:league_telegram_setting, league: league, chat_id: "-1002")
+
+      expect(duplicate).not_to be_valid
+      expect(duplicate.errors[:league_id]).to include("уже имеет настройки Telegram")
+    end
+
+    it "rejects a chat id already used by another league" do
+      create(:league_telegram_setting, chat_id: "-100999")
+      duplicate = build(:league_telegram_setting, chat_id: "  -100999  ")
+
+      expect(duplicate).not_to be_valid
+      expect(duplicate.errors[:chat_id]).to include("уже используется другой лигой")
+    end
+
+    it "allows blank chat ids on different leagues" do
+      create(:league_telegram_setting, chat_id: nil)
+      other = build(:league_telegram_setting, chat_id: "  ")
+
+      expect(other).to be_valid
     end
   end
 end

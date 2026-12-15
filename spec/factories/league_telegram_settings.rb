@@ -12,6 +12,7 @@
 #
 # Indexes
 #
+#  index_league_telegram_settings_on_chat_id    (chat_id) UNIQUE
 #  index_league_telegram_settings_on_league_id  (league_id) UNIQUE
 #
 # Foreign Keys
@@ -21,7 +22,7 @@
 FactoryBot.define do
   factory :league_telegram_setting do
     association :league
-    chat_id { "-100123456789" }
+    sequence(:chat_id) { |n| "-100#{1_000_000 + n}" }
     match_results_thread_id { nil }
     announces_thread_id { nil }
   end

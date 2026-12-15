@@ -12,6 +12,7 @@
 #
 # Indexes
 #
+#  index_league_telegram_settings_on_chat_id    (chat_id) UNIQUE
 #  index_league_telegram_settings_on_league_id  (league_id) UNIQUE
 #
 # Foreign Keys
@@ -20,4 +21,15 @@
 #
 class LeagueTelegramSetting < ApplicationRecord
   belongs_to :league
+
+  validates :league_id, uniqueness: { message: "уже имеет настройки Telegram" }
+  validates :chat_id, uniqueness: { allow_blank: true, message: "уже используется другой лигой" }
+
+  before_validation :normalize_chat_id
+
+  private
+
+  def normalize_chat_id
+    self.chat_id = chat_id.to_s.strip.presence
+  end
 end
