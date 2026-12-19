@@ -1,8 +1,8 @@
 class ApplicationController < ActionController::Base
   include PublicLinkPreview
 
-  # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
-  allow_browser versions: :modern
+  # NOTE: `allow_browser versions: :modern` returned 406 for some mobile browsers in production.
+  # Keep access open and enforce compatibility through progressive enhancement instead.
   before_action :authenticate_user!
   before_action :load_pending_invitations, if: :user_signed_in?
   before_action :configure_permitted_parameters, if: :devise_controller?
