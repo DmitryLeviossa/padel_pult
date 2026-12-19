@@ -48,7 +48,7 @@ class Tournament < ApplicationRecord
   }.freeze
 
   belongs_to :league
-  belongs_to :club, optional: true
+  belongs_to :club
   has_many :brackets, dependent: :destroy
   has_many :matches, dependent: :destroy
   has_many :pairs, dependent: :destroy
