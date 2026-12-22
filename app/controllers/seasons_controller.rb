@@ -27,7 +27,7 @@ class SeasonsController < ApplicationController
       return
     end
 
-    deliver_pdf_to_telegram(season_id: @season.id, season_name: @season.name, chat_id: tg.chat_id, thread_id: tg.announces_thread_id)
+    deliver_pdf_to_telegram(season_id: @season.id, season_name: @season.name, chat_id: tg.chat_id, thread_id: nil)
 
     redirect_to league_season_path(@league, @season), notice: "Отправка результатов в Telegram запущена."
   end

@@ -74,10 +74,10 @@ RSpec.describe "Seasons", type: :request do
       end
 
       it "kicks off pdf delivery to telegram when configured" do
-        create(:league_telegram_setting, league: league, chat_id: "-100999", announces_thread_id: "5")
+        create(:league_telegram_setting, league: league, chat_id: "-100999")
 
         expect_any_instance_of(SeasonsController).to receive(:deliver_pdf_to_telegram).with(
-          season_id: season.id, season_name: season.name, chat_id: "-100999", thread_id: "5"
+          season_id: season.id, season_name: season.name, chat_id: "-100999", thread_id: nil
         )
 
         post send_pdf_to_telegram_league_season_path(league, season)
@@ -98,7 +98,7 @@ RSpec.describe "Seasons", type: :request do
   describe "SeasonsController#deliver_pdf_to_telegram" do
     before do
       sign_in owner
-      create(:league_telegram_setting, league: league, chat_id: "-100999", announces_thread_id: "5")
+      create(:league_telegram_setting, league: league, chat_id: "-100999")
       # Run the background thread inline so the generation/send can be asserted synchronously.
       allow(Thread).to receive(:new) { |&block| block.call }
     end
@@ -111,7 +111,7 @@ RSpec.describe "Seasons", type: :request do
         instance_double(SeasonResultsPdfService, call: pdf_path)
       )
       expect(TelegramBotService).to receive(:send_document).with(
-        chat_id: "-100999", thread_id: "5", file_path: pdf_path, caption: "Результаты сезона «#{season.name}»"
+        chat_id: "-100999", thread_id: nil, file_path: pdf_path, caption: "Результаты сезона «#{season.name}»"
       )
 
       post send_pdf_to_telegram_league_season_path(league, season)

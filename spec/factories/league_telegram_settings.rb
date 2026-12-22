@@ -5,7 +5,6 @@
 #  id                      :bigint           not null, primary key
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
-#  announces_thread_id     :string
 #  chat_id                 :string
 #  league_id               :bigint           not null
 #  match_results_thread_id :string
@@ -24,6 +23,5 @@ FactoryBot.define do
     association :league
     sequence(:chat_id) { |n| "-100#{1_000_000 + n}" }
     match_results_thread_id { nil }
-    announces_thread_id { nil }
   end
 end

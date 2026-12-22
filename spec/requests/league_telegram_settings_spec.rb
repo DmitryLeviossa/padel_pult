@@ -7,7 +7,7 @@ RSpec.describe "Leagues::LeagueTelegramSettings", type: :request do
 
   describe "POST /leagues/:league_id/league_telegram_setting" do
     let(:valid_params) do
-      { league_telegram_setting: { chat_id: "-100999", match_results_thread_id: "10", announces_thread_id: "20" } }
+      { league_telegram_setting: { chat_id: "-100999", match_results_thread_id: "10" } }
     end
 
     context "as owner" do
@@ -21,7 +21,6 @@ RSpec.describe "Leagues::LeagueTelegramSettings", type: :request do
         setting = league.reload.league_telegram_setting
         expect(setting.chat_id).to eq("-100999")
         expect(setting.match_results_thread_id).to eq("10")
-        expect(setting.announces_thread_id).to eq("20")
         expect(response).to redirect_to(league_path(league, tab: "settings", anchor: "settings"))
       end
 
@@ -85,6 +84,35 @@ RSpec.describe "Leagues::LeagueTelegramSettings", type: :request do
               params: { league_telegram_setting: { chat_id: "-100hacked" } }
 
         expect(setting.reload.chat_id).to eq("-100old")
+        expect(response).to redirect_to(leagues_path)
+      end
+    end
+  end
+
+  describe "POST /leagues/:league_id/league_telegram_setting/generate_link_code" do
+    context "as owner" do
+      before { sign_in owner }
+
+      it "creates chat link code and redirects to settings tab" do
+        expect {
+          post generate_link_code_league_league_telegram_setting_path(league)
+        }.to change(TelegramLinkCode, :count).by(1)
+
+        code = TelegramLinkCode.last
+        expect(code.league).to eq(league)
+        expect(code.purpose).to eq(TelegramLinkCode::PURPOSE_CHAT)
+        expect(response).to redirect_to(league_path(league, tab: "settings", anchor: "settings"))
+      end
+    end
+
+    context "as non-owner" do
+      before { sign_in other_user }
+
+      it "does not create link code and redirects" do
+        expect {
+          post generate_link_code_league_league_telegram_setting_path(league)
+        }.not_to change(TelegramLinkCode, :count)
+
         expect(response).to redirect_to(leagues_path)
       end
     end

@@ -5,7 +5,6 @@
 #  id                      :bigint           not null, primary key
 #  created_at              :datetime         not null
 #  updated_at              :datetime         not null
-#  announces_thread_id     :string
 #  chat_id                 :string
 #  league_id               :bigint           not null
 #  match_results_thread_id :string

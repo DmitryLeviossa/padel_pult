@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_15_143500) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_22_120300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -77,7 +77,6 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_15_143500) do
   create_table "league_telegram_settings", force: :cascade do |t|
     t.bigint "league_id", null: false
     t.string "match_results_thread_id"
-    t.string "announces_thread_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "chat_id"
@@ -189,6 +188,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_15_143500) do
     t.index ["created_at"], name: "index_solid_cable_messages_on_created_at"
   end
 
+  create_table "telegram_link_codes", force: :cascade do |t|
+    t.bigint "league_id", null: false
+    t.string "purpose", null: false
+    t.string "code", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_telegram_link_codes_on_code", unique: true
+    t.index ["league_id", "purpose", "used_at", "expires_at"], name: "idx_tg_link_codes_active_lookup"
+    t.index ["league_id"], name: "index_telegram_link_codes_on_league_id"
+  end
+
   create_table "tournament_participants", force: :cascade do |t|
     t.bigint "tournament_id", null: false
     t.bigint "league_user_id", null: false
@@ -264,6 +276,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_15_143500) do
   add_foreign_key "pairs", "league_users", column: "player2_id"
   add_foreign_key "pairs", "tournaments"
   add_foreign_key "seasons", "leagues"
+  add_foreign_key "telegram_link_codes", "leagues"
   add_foreign_key "tournament_participants", "league_users"
   add_foreign_key "tournament_participants", "tournaments"
   add_foreign_key "tournaments", "clubs"

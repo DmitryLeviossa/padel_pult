@@ -21,6 +21,7 @@ class LeaguesController < ApplicationController
       @invitable_users = User.where.not(id: @league.user_ids).order(:first_name, :last_name)
       @league_members = @league.users.order(:first_name, :last_name)
       @league_telegram_setting = @league.league_telegram_setting || @league.build_league_telegram_setting
+      @telegram_link_code = @league.telegram_link_codes.active.where(purpose: TelegramLinkCode::PURPOSE_CHAT).order(expires_at: :desc).first
     end
 
     @settings_tab_active = params[:tab] == "settings"
@@ -95,6 +96,7 @@ class LeaguesController < ApplicationController
       @invitable_users = User.where.not(id: @league.user_ids).order(:first_name, :last_name)
       @league_members = @league.users.order(:first_name, :last_name)
       @league_telegram_setting = @league.league_telegram_setting || @league.build_league_telegram_setting
+      @telegram_link_code = @league.telegram_link_codes.active.where(purpose: TelegramLinkCode::PURPOSE_CHAT).order(expires_at: :desc).first
     end
   end
 

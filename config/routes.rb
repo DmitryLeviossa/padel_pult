@@ -30,6 +30,7 @@ Rails.application.routes.draw do
     resource :league_telegram_setting, only: [:create, :update], module: :leagues do
       member do
         post :send_test
+        post :generate_link_code
       end
     end
     member do

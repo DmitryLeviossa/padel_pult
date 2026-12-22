@@ -42,6 +42,15 @@ class Leagues::LeagueTelegramSettingsController < ApplicationController
     end
   end
 
+  def generate_link_code
+    TelegramLinkCode.issue!(league: @league, purpose: TelegramLinkCode::PURPOSE_CHAT)
+
+    redirect_to(
+      league_path(@league, tab: "settings", anchor: "settings"),
+      notice: "Код создан на 10 минут."
+    )
+  end
+
   private
 
   def set_league
@@ -55,8 +64,7 @@ class Leagues::LeagueTelegramSettingsController < ApplicationController
   def setting_params
     params.require(:league_telegram_setting).permit(
       :chat_id,
-      :match_results_thread_id,
-      :announces_thread_id
+      :match_results_thread_id
     )
   end
 

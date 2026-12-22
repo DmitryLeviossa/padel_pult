@@ -29,6 +29,7 @@ class League < ApplicationRecord
   has_many :league_users, dependent: :destroy
   has_many :users, through: :league_users
   has_many :league_invitations
+  has_many :telegram_link_codes, dependent: :destroy
   has_one :league_telegram_setting, dependent: :destroy
 
   has_one_attached :logo
