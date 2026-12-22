@@ -79,9 +79,9 @@ RSpec.describe Match, type: :model do
       opening = tournament.matches.bracket.find_by!(round_number: 1, position: 1)
 
       expect(final.result_card_label).to eq("Основной турнир · Финал")
-      expect(semi.result_card_label).to eq("Основной турнир · Полуфинал")
+      expect(semi.result_card_label).to eq("Основной турнир · 1/2")
       expect(third.result_card_label).to eq("Основной турнир · Матч за 3-е место")
-      expect(opening.result_card_label).to eq("Основной турнир · Раунд 1")
+      expect(opening.result_card_label).to eq("Основной турнир · 1/4")
     end
 
     it "uses a custom bracket name" do
@@ -113,7 +113,7 @@ RSpec.describe Match, type: :model do
       bracket = tournament.brackets.create!(bracket_type: :loser_bracket, group_number: 0)
       match = bracket.matches.create!(tournament: tournament, round_number: 2, position: 1, status: :pending)
 
-      expect(match.result_card_label).to eq("Доп. турнир · Раунд 2")
+      expect(match.result_card_label).to eq("Доп. турнир · Финал")
     end
 
     it "does not prefix an olympic bracket" do

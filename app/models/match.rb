@@ -134,14 +134,18 @@ class Match < ApplicationRecord
     title ||= "Доп. турнир" if loser_bracket?
     title ||= "Основной турнир" if tournament.mixed? && bracket?
 
-    round_part =
-      if loser_bracket? && bracket.name.blank?
-        "Раунд #{round_number}"
-      else
-        result_card_round_part
-      end
+    round_part = result_card_round_part
 
     [ title, round_part ].compact.join(" · ")
+  end
+
+  def elimination_stage_label
+    return nil unless bracket? || loser_bracket?
+
+    total_rounds = bracket.matches.maximum(:round_number).to_i
+    denominator = 2**(total_rounds - round_number.to_i)
+
+    denominator <= 1 ? "Финал" : "1/#{denominator}"
   end
 
   private
@@ -152,12 +156,8 @@ class Match < ApplicationRecord
 
     if round_num == total && position == 2
       "Матч за 3-е место"
-    elsif round_num == total
-      "Финал"
-    elsif round_num == total - 1 && total >= 2
-      "Полуфинал"
     else
-      "Раунд #{round_num}"
+      elimination_stage_label
     end
   end
 

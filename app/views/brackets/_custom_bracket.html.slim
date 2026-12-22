@@ -1,4 +1,3 @@
-- total_rounds = bracket_rounds.length
 - pairs_options = tournament.pairs.map { |p| [p.player1.short_name + " / " + p.player2.short_name, p.id] }
 
 .d-flex.justify-content-between.align-items-center.mt-5.mb-3 id="bracket-#{bracket.id}"
@@ -11,8 +10,7 @@
 
 .tournament-bracket
   - bracket_rounds.each_with_index do |round_matches, idx|
-    - round_num = idx + 1
-    - round_label = round_num == total_rounds ? "Финал" : round_num == total_rounds - 1 && total_rounds > 2 ? "Полуфинал" : "Раунд #{round_num}"
+    - round_label = round_matches.first&.elimination_stage_label || "Раунд #{idx + 1}"
     .bracket-round
       .bracket-round-header= round_label
       - slot_height = 116 * (2 ** idx)

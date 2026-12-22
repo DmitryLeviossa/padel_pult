@@ -16,13 +16,10 @@ css:
   .bracket-team.loser  .bracket-score { color: var(--bs-secondary-color); }
   .tournament-bracket { display: flex; align-items: stretch; overflow-x: auto; padding-bottom: 8px; justify-content: center; }
 
-- total_rounds = bracket_rounds.length
-
 div data-slide="" data-slide-title=slide_title
   .tournament-bracket
     - bracket_rounds.each_with_index do |round_matches, idx|
-      - round_num = idx + 1
-      - round_label = round_num == total_rounds ? "Финал" : round_num == total_rounds - 1 && total_rounds > 2 ? "Полуфинал" : "Раунд #{round_num}"
+      - round_label = round_matches.first&.elimination_stage_label || "Раунд #{idx + 1}"
       .bracket-round
         .bracket-round-header= round_label
         - slot_height = 116 * (2 ** idx)

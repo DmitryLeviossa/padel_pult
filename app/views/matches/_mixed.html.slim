@@ -159,11 +159,9 @@ css:
           = link_to tournament_bracket_path(tournament, main_bracket), data: { turbo_method: :delete, turbo_confirm: "Удалить основной турнир? Все матчи будут удалены." }, class: "btn btn-outline-danger btn-sm" do
             i.bi.bi-trash
 
-  - total_rounds = bracket_rounds.length
   .tournament-bracket
     - bracket_rounds.each_with_index do |round_matches, idx|
-      - round_num = idx + 1
-      - round_label = round_num == total_rounds ? "Финал" : round_num == total_rounds - 1 && total_rounds > 2 ? "Полуфинал" : "Раунд #{round_num}"
+      - round_label = round_matches.first&.elimination_stage_label || "Раунд #{idx + 1}"
       .bracket-round
         .bracket-round-header= round_label
         - slot_height = 116 * (2 ** idx)
@@ -253,11 +251,9 @@ css:
       = link_to tournament_bracket_path(tournament, loser_bracket), data: { turbo_method: :delete, turbo_confirm: "Удалить доп. турнир? Все матчи будут удалены." }, class: "btn btn-outline-danger btn-sm" do
         i.bi.bi-trash
 
-  - total_rounds = loser_bracket_rounds.length
   .tournament-bracket
     - loser_bracket_rounds.each_with_index do |round_matches, idx|
-      - round_num = idx + 1
-      - round_label = round_num == total_rounds ? "Финал" : "Раунд #{round_num}"
+      - round_label = round_matches.first&.elimination_stage_label || "Раунд #{idx + 1}"
       .bracket-round
         .bracket-round-header= round_label
         - slot_height = 116 * (2 ** idx)
