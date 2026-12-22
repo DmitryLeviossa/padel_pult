@@ -6,18 +6,38 @@ RSpec.describe "TelegramWebhooks", type: :request do
       expect(TelegramBotService).to receive(:send_message) do |chat_id:, text:, thread_id: nil|
         expect(chat_id).to eq("12345")
         expect(thread_id).to be_nil
-        expect(text).to include("Привет! Я бот ПАДЕЛ Пульт.")
+        expect(text).to include("Привет! Я бот ПАДЕЛ Пульт")
         expect(text).to include("Приложение: http://localhost:3000")
       end
 
       post "/telegram/webhook", params: {
         message: {
           chat: { id: "12345" },
-          text: "/start"
+          text: "/start",
+          from: {
+            id: 777,
+            username: "padel_user",
+            first_name: "Ivan",
+            last_name: "Petrov",
+            language_code: "ru",
+            is_bot: false
+          }
         }
       }, as: :json
 
       expect(response).to have_http_status(:ok)
+
+      request_log = TelegramBotRequest.order(:id).last
+      expect(request_log).to be_present
+      expect(request_log.action).to eq(TelegramBotRequest::ACTION_START)
+      expect(request_log.chat_id).to eq("12345")
+      expect(request_log.telegram_user_id).to eq("777")
+      expect(request_log.username).to eq("padel_user")
+      expect(request_log.first_name).to eq("Ivan")
+      expect(request_log.last_name).to eq("Petrov")
+      expect(request_log.language_code).to eq("ru")
+      expect(request_log.message_text).to eq("/start")
+      expect(request_log.requested_at.in_time_zone("Moscow").utc_offset).to eq(3.hours)
     end
 
     it "responds to /help with support contact" do
@@ -119,6 +139,7 @@ RSpec.describe "TelegramWebhooks", type: :request do
       }, as: :json
 
       expect(response).to have_http_status(:ok)
+      expect(TelegramBotRequest.order(:id).last.action).to eq(TelegramBotRequest::ACTION_UNKNOWN)
     end
   end
 end

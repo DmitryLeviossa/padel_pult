@@ -1,0 +1,257 @@
+{
+  "$instruction": "⚠️ DO NOT EDIT DIRECTLY. Use the TODO MCP tools (todo_get_tasks, todo_add_tasks, todo_update_tasks, todo_delete_tasks, todo_clear_category) to ensure live VS Code UI synchronization.",
+  "tasks": [
+    {
+      "id": "1797934252184",
+      "title": "Фикс селектора по типу победы в круговом турнире",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934785667",
+      "title": "БОТ: добавить описание при /start",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934727316",
+      "title": "Дизейбл кнопки отправки формы результатов",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934381202",
+      "title": "Обновить страницу результатов матча что ты там отображалось название сетки",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934368913",
+      "title": "Добавить табы на страницу админа, дефолтная таба с квотами",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934428573",
+      "title": "Переделать логотип",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934301576",
+      "title": "Возможность сброса статуса турнира до регистрации",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934442270",
+      "title": "Сделать возможным приглашение в лигу уже зарегистрированных игроков",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934453352",
+      "title": "Превью фотографий",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934590983",
+      "title": "Сделать ссылку на ТГ в пополнении баланса",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934626352",
+      "title": "Bulk добавление пар на турнир",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934612608",
+      "title": "Метадата для ссылок",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934602141",
+      "title": "Валидация на чат айди",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934556820",
+      "title": "Возможность добавления любого игрока в лигу",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934570142",
+      "title": "Добавить статистику на страницу админа",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934465318",
+      "title": "Плейсхолдер для доп турнира по группам",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934354305",
+      "title": "Добавить прайс за турнир для лиг (видно только для админа на странице админа, по дефолту 1000)",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934319712",
+      "title": "Поменять логику начисления бонусных турниров для новой лиги",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934767686",
+      "title": "БОТ: поменять логотип",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934287542",
+      "title": "Добавление новых клубов для админа",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934697469",
+      "title": "Добавить слайд опцию на онлайн страницу",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934271954",
+      "title": "Настройка онлайн страницы",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934230818",
+      "title": "Редактор фотографий",
+      "category": "Backlog",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1797934479171",
+      "title": "Добавить варнинг перед активацией турнира",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934665316",
+      "title": "В сетку писать стадию вместо раундов. Для результатов матча тоже",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934674747",
+      "title": "Пофиксить размеры логотип лиги на индекс странице",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934708660",
+      "title": "Турнир может быть edited до статуса completed но не все поля могут быть изменены для уже активного турнира",
+      "category": "TODO",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1797934815751",
+      "title": "БОТ: сделать настройку чат айди через бота",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797934826475",
+      "title": "БОТ: ссылка на меня через него",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1797943235342",
+      "title": "регистрация через телеграм",
+      "category": "TODO",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1797960755383",
+      "title": "отправка фото отдельных групп и сеток в телеграмм",
+      "category": "TODO",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1797960853898",
+      "title": "Все действия турнира должны быть в дропдауне под бредкрамсами",
+      "category": "TODO",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1797934718189",
+      "title": "Добавить ссылку и qr на бота",
+      "category": "Backlog",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1797934688023",
+      "title": "Последним слайдом на онлайн странице всегда должна промо страница",
+      "category": "Backlog",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1797960883247",
+      "title": "статистика по боту",
+      "category": "Active",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1797934417278",
+      "title": "Купить и установить домен",
+      "category": "Active",
+      "dueDate": null,
+      "completed": false
+    }
+  ]
+}

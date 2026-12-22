@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "todo-mcp": {
+      "command": "node",
+      "args": [
+        "/Users/dmitry_gusev/.cursor/extensions/hurtis.todo-2.0.0-universal/bin/todo-mcp.js",
+        "--workspace",
+        "/Users/dmitry_gusev/Work/GK_Pult/padel_pult"
+      ]
+    }
+  }
+}

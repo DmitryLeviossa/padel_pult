@@ -1,5 +1,5 @@
 - content_for :title, "Админ"
-- active_tab = %w[quotas clubs users statistics tournaments].include?(params[:tab]) ? params[:tab] : "quotas"
+- active_tab = %w[quotas clubs users statistics tournaments bot].include?(params[:tab]) ? params[:tab] : "quotas"
 - tournament_statuses = [["Черновик", "draft"], ["Регистрация", "registration"], ["Активный", "active"], ["Завершён", "completed"], ["Отменён", "cancelled"]]
 - tournaments_filtered = params[:tournament_id].present? || params[:league_id].present?
 
@@ -26,6 +26,9 @@
     li.nav-item role="presentation"
       button.nav-link class=("active" if active_tab == "tournaments") type="button" role="tab" data-bs-toggle="tab" data-bs-target="#tournaments" aria-controls="tournaments" aria-selected="#{active_tab == 'tournaments'}"
         | Турниры (#{@tournaments.size})
+    li.nav-item role="presentation"
+      button.nav-link class=("active" if active_tab == "bot") type="button" role="tab" data-bs-toggle="tab" data-bs-target="#bot" aria-controls="bot" aria-selected="#{active_tab == 'bot'}"
+        | Бот (#{@bot_requests_total_count})
 
   .tab-content.mt-3
     #quotas.tab-pane.fade class=("show active" if active_tab == "quotas") role="tabpanel"
@@ -221,3 +224,55 @@
         p.text-muted Ничего не найдено.
       - else
         p.text-muted Турниров пока нет.
+
+    #bot.tab-pane.fade class=("show active" if active_tab == "bot") role="tabpanel"
+      p.text-muted.small.mb-3
+        | Лог всех запросов Telegram-бота. Время отображается в UTC+3.
+      - if @bot_requests.any?
+        .card
+          .card-body.p-0
+            .table-responsive
+              table.table.table-hover.align-middle.mb-0
+                thead
+                  tr
+                    th #
+                    th Дата (UTC+3)
+                    th Действие
+                    th Chat ID
+                    th User ID
+                    th Пользователь
+                    th Сообщение
+                tbody
+                  - @bot_requests.each do |request|
+                    tr
+                      td.text-muted= request.id
+                      td= request.requested_at.in_time_zone("Moscow").strftime("%d.%m.%Y %H:%M:%S")
+                      td= request.action
+                      td= request.chat_id.presence || "—"
+                      td= request.telegram_user_id.presence || "—"
+                      td
+                        - if request.username.present?
+                          = "@#{request.username}"
+                        - elsif request.first_name.present? || request.last_name.present?
+                          = [request.first_name, request.last_name].compact.join(" ")
+                        - else
+                          | —
+                      td= request.message_text.presence || "—"
+        - if @bot_requests_total_pages > 1
+          nav.mt-3 aria-label="Пагинация запросов бота"
+            ul.pagination.pagination-sm.mb-0
+              li.page-item class=("disabled" if @bot_requests_current_page <= 1)
+                - if @bot_requests_current_page <= 1
+                  span.page-link Назад
+                - else
+                  = link_to "Назад", admin_leagues_path(tab: "bot", bot_page: @bot_requests_current_page - 1), class: "page-link"
+              li.page-item.disabled
+                span.page-link
+                  | Страница #{@bot_requests_current_page} из #{@bot_requests_total_pages}
+              li.page-item class=("disabled" if @bot_requests_current_page >= @bot_requests_total_pages)
+                - if @bot_requests_current_page >= @bot_requests_total_pages
+                  span.page-link Вперёд
+                - else
+                  = link_to "Вперёд", admin_leagues_path(tab: "bot", bot_page: @bot_requests_current_page + 1), class: "page-link"
+      - else
+        p.text-muted Запросов пока нет.

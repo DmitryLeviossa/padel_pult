@@ -1,5 +1,6 @@
 class Admin::LeaguesController < ApplicationController
   before_action :require_admin!
+  BOT_REQUESTS_PER_PAGE = 100
 
   def index
     @leagues = League.includes(:owner).left_joins(:tournaments).select("leagues.*, COUNT(tournaments.id) AS tournaments_count").group("leagues.id").order(:name)
@@ -7,6 +8,13 @@ class Admin::LeaguesController < ApplicationController
     @clubs = Club.order(:name)
     @tournaments = filtered_tournaments
     @finance = Admin::FinanceStatistics.call(period: params[:period], from: params[:from], to: params[:to])
+    @bot_requests_current_page = [params[:bot_page].to_i, 1].max
+    @bot_requests_total_count = TelegramBotRequest.count
+    @bot_requests_total_pages = [(@bot_requests_total_count.to_f / BOT_REQUESTS_PER_PAGE).ceil, 1].max
+    @bot_requests_current_page = [@bot_requests_current_page, @bot_requests_total_pages].min
+    @bot_requests = TelegramBotRequest.order(requested_at: :desc, id: :desc)
+                                      .limit(BOT_REQUESTS_PER_PAGE)
+                                      .offset((@bot_requests_current_page - 1) * BOT_REQUESTS_PER_PAGE)
   end
 
   def update

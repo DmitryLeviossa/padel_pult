@@ -5,6 +5,9 @@ class TelegramWebhooksController < ActionController::Base
     chat_id = params.dig(:message, :chat, :id).to_s
     message_text = params.dig(:message, :text).to_s.strip
     thread_id = params.dig(:message, :message_thread_id).to_s.presence
+    action = action_for(message_text)
+
+    log_bot_request(action: action, chat_id: chat_id, thread_id: thread_id, message_text: message_text)
 
     if chat_id.present?
       message = response_message_for(message_text, chat_id: chat_id, thread_id: thread_id)
@@ -20,6 +23,35 @@ class TelegramWebhooksController < ActionController::Base
     return start_message if start_command?(message_text)
     return help_message if help_command?(message_text)
     return link_chat_message(message_text, chat_id: chat_id, thread_id: thread_id) if link_chat_command?(message_text)
+  end
+
+  def action_for(message_text)
+    return TelegramBotRequest::ACTION_START if start_command?(message_text)
+    return TelegramBotRequest::ACTION_HELP if help_command?(message_text)
+    return TelegramBotRequest::ACTION_LINK_CHAT if link_chat_command?(message_text)
+
+    TelegramBotRequest::ACTION_UNKNOWN
+  end
+
+  def log_bot_request(action:, chat_id:, thread_id:, message_text:)
+    from = params.dig(:message, :from) || {}
+
+    TelegramBotRequest.create!(
+      chat_id: chat_id.presence,
+      thread_id: thread_id,
+      telegram_user_id: from[:id].to_s.presence,
+      username: from[:username].to_s.presence,
+      first_name: from[:first_name].to_s.presence,
+      last_name: from[:last_name].to_s.presence,
+      language_code: from[:language_code].to_s.presence,
+      is_bot: ActiveModel::Type::Boolean.new.cast(from[:is_bot]) || false,
+      action: action,
+      message_text: message_text.presence,
+      requested_at: Time.current.in_time_zone("Moscow"),
+      payload: params.to_unsafe_h
+    )
+  rescue StandardError => e
+    Rails.logger.error("Telegram bot request logging failed: #{e.class}: #{e.message}")
   end
 
   def start_command?(message_text)

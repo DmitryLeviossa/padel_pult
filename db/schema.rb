@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_22_120300) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_22_174000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -186,6 +186,27 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_22_120300) do
     t.index ["channel"], name: "index_solid_cable_messages_on_channel"
     t.index ["channel_hash"], name: "index_solid_cable_messages_on_channel_hash"
     t.index ["created_at"], name: "index_solid_cable_messages_on_created_at"
+  end
+
+  create_table "telegram_bot_requests", force: :cascade do |t|
+    t.string "chat_id"
+    t.string "thread_id"
+    t.string "telegram_user_id"
+    t.string "username"
+    t.string "first_name"
+    t.string "last_name"
+    t.string "language_code"
+    t.boolean "is_bot", default: false, null: false
+    t.string "action", null: false
+    t.text "message_text"
+    t.datetime "requested_at", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["action"], name: "index_telegram_bot_requests_on_action"
+    t.index ["chat_id"], name: "index_telegram_bot_requests_on_chat_id"
+    t.index ["requested_at"], name: "index_telegram_bot_requests_on_requested_at"
+    t.index ["telegram_user_id"], name: "index_telegram_bot_requests_on_telegram_user_id"
   end
 
   create_table "telegram_link_codes", force: :cascade do |t|
