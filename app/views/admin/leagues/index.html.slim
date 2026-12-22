@@ -238,8 +238,6 @@
                     th #
                     th Дата (UTC+3)
                     th Действие
-                    th Chat ID
-                    th User ID
                     th Пользователь
                     th Сообщение
                 tbody
@@ -248,15 +246,10 @@
                       td.text-muted= request.id
                       td= request.requested_at.in_time_zone("Moscow").strftime("%d.%m.%Y %H:%M:%S")
                       td= request.action
-                      td= request.chat_id.presence || "—"
-                      td= request.telegram_user_id.presence || "—"
                       td
-                        - if request.username.present?
-                          = "@#{request.username}"
-                        - elsif request.first_name.present? || request.last_name.present?
-                          = [request.first_name, request.last_name].compact.join(" ")
-                        - else
-                          | —
+                        = request.display_user_name
+                        - if request.username_handle.present? && request.display_user_name != request.username_handle
+                          .text-muted.small= request.username_handle
                       td= request.message_text.presence || "—"
         - if @bot_requests_total_pages > 1
           nav.mt-3 aria-label="Пагинация запросов бота"

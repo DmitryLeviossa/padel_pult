@@ -32,15 +32,26 @@ RSpec.describe "Admin::Leagues", type: :request do
 
       it "shows bot requests in the Бот tab with pagination by 100 rows" do
         older_request = create(:telegram_bot_request, action: TelegramBotRequest::ACTION_HELP, message_text: "/help", username: "very_old_user", requested_at: 3.hours.ago)
-        newest_request = create(:telegram_bot_request, action: TelegramBotRequest::ACTION_START, message_text: "/start", username: "new_user", requested_at: 1.hour.ago)
+        newest_request = create(
+          :telegram_bot_request,
+          action: TelegramBotRequest::ACTION_START,
+          message_text: "/start",
+          username: "new_user",
+          first_name: "Ivan",
+          last_name: "Petrov",
+          requested_at: 1.hour.ago
+        )
         create_list(:telegram_bot_request, 100, requested_at: 2.hours.ago)
 
         get admin_leagues_path(tab: "bot")
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Бот")
-        expect(response.body).to include(newest_request.username)
+        expect(response.body).to include([newest_request.first_name, newest_request.last_name].join(" "))
+        expect(response.body).to include("@#{newest_request.username}")
         expect(response.body).not_to include(older_request.username)
+        expect(response.body).not_to include("Chat ID")
+        expect(response.body).not_to include("User ID")
         expect(response.body).to include("Страница 1 из 2")
       end
 

@@ -40,4 +40,14 @@ class TelegramBotRequest < ApplicationRecord
 
   validates :action, presence: true, inclusion: { in: ACTIONS }
   validates :requested_at, presence: true
+
+  def display_user_name
+    [first_name, last_name].compact_blank.join(" ").presence || username_handle || "—"
+  end
+
+  def username_handle
+    return if username.blank?
+
+    "@#{username}"
+  end
 end
