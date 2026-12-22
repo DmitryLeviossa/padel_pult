@@ -71,6 +71,72 @@ RSpec.describe "Pairs", type: :request do
     end
   end
 
+  describe "POST /tournaments/:tournament_id/pairs/bulk_create" do
+    let(:member3) { create(:user) }
+    let(:member4) { create(:user) }
+    let(:league_user3) { create(:league_user, league: league, user: member3) }
+    let(:league_user4) { create(:league_user, league: league, user: member4) }
+
+    before do
+      league_user3
+      league_user4
+    end
+
+    context "as league owner" do
+      before { sign_in owner }
+
+      it "creates multiple pairs from one request" do
+        expect {
+          post bulk_create_tournament_pairs_path(registration_tournament), params: {
+            pair_bulk: {
+              pairs: [
+                { player1_id: league_user1.id, player2_id: league_user2.id },
+                { player1_id: league_user3.id, player2_id: league_user4.id }
+              ]
+            }
+          }
+        }.to change(Pair, :count).by(2)
+
+        expect(response).to redirect_to(tournament_path(registration_tournament))
+      end
+
+      it "creates valid pairs and skips invalid rows with alert" do
+        expect {
+          post bulk_create_tournament_pairs_path(registration_tournament), params: {
+            pair_bulk: {
+              pairs: [
+                { player1_id: league_user1.id, player2_id: league_user2.id },
+                { player1_id: league_user3.id, player2_id: league_user3.id },
+                { player1_id: "", player2_id: "" }
+              ]
+            }
+          }
+        }.to change(Pair, :count).by(1)
+
+        expect(flash[:notice]).to include("Добавлено пар: 1")
+        expect(flash[:alert]).to be_present
+      end
+    end
+
+    context "as non-owner" do
+      before { sign_in member1 }
+
+      it "does not create pairs" do
+        expect {
+          post bulk_create_tournament_pairs_path(registration_tournament), params: {
+            pair_bulk: {
+              pairs: [
+                { player1_id: league_user1.id, player2_id: league_user2.id }
+              ]
+            }
+          }
+        }.not_to change(Pair, :count)
+
+        expect(response).to redirect_to(tournament_path(registration_tournament))
+      end
+    end
+  end
+
   describe "PATCH /tournaments/:tournament_id/pairs/:id (player change)" do
     let(:member3) { create(:user) }
     let(:league_user3) { create(:league_user, league: league, user: member3, score: 42) }

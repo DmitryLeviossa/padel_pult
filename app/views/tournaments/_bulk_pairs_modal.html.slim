@@ -1,0 +1,31 @@
+- if owner_available_players&.size.to_i >= 2 && tournament.registration?
+  #bulkAddPairsModal.modal.fade aria-hidden="true" aria-labelledby="bulkAddPairsModalLabel" tabindex="-1"
+    .modal-dialog.modal-lg
+      .modal-content
+        .modal-header
+          h5.modal-title#bulkAddPairsModalLabel Добавление пар списком
+          button.btn-close type="button" data-bs-dismiss="modal" aria-label="Close"
+
+        = form_with url: bulk_create_tournament_pairs_path(tournament), method: :post, scope: :pair_bulk do |f|
+          .modal-body
+            p.text-muted.small.mb-3
+              | Заполните нужные строки. Пустые строки будут пропущены.
+            .row.g-2.fw-semibold.small.text-muted.mb-2
+              .col-6 Игрок 1
+              .col-6 Игрок 2
+            - 10.times do
+              .row.g-2.mb-2
+                .col-6
+                  = select_tag "pair_bulk[pairs][][player1_id]",
+                    options_for_select(owner_available_players.map { |lu| [ lu.full_name, lu.id ] }),
+                    include_blank: "— Игрок 1 —",
+                    class: "form-select form-select-sm"
+                .col-6
+                  = select_tag "pair_bulk[pairs][][player2_id]",
+                    options_for_select(owner_available_players.map { |lu| [ lu.full_name, lu.id ] }),
+                    include_blank: "— Игрок 2 —",
+                    class: "form-select form-select-sm"
+
+          .modal-footer
+            button.btn.btn-secondary type="button" data-bs-dismiss="modal" Отмена
+            = f.submit "Добавить пары", class: "btn btn-primary"

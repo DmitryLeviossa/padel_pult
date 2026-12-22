@@ -114,6 +114,8 @@
             { prompt: "— Игрок 2 —" },
             class: "form-select form-select-sm", style: "width: 200px;"
         = f.submit "Добавить пару", class: "btn btn-primary btn-sm"
+      button.btn.btn-outline-primary.btn-sm type="button" data-bs-toggle="modal" data-bs-target="#bulkAddPairsModal"
+        | Добавить пары списком
   - if @tournament.pairs.any?
     table.table.table-hover
       thead
@@ -262,3 +264,4 @@
 
   - if is_owner
     = render "matches/result_modal", matches: @matches, tournament: @tournament
+    = render "bulk_pairs_modal", tournament: @tournament, owner_available_players: @owner_available_players

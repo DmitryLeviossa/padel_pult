@@ -1,9 +1,10 @@
 class PairsController < ApplicationController
   before_action :set_tournament
   before_action :authorize_league_member!, only: :create, unless: :owner_adding_pair?
-  before_action :authorize_registration_open!, only: :create
+  before_action :authorize_registration_open!, only: [ :create, :bulk_create ]
   before_action :authorize_not_already_registered!, only: :create, unless: :owner_adding_pair?
   before_action :authorize_owner_for_pair_add!, only: :create, if: :owner_adding_pair?
+  before_action :authorize_owner_for_pair_add!, only: :bulk_create
   before_action :set_pair, only: [ :destroy, :update, :photo_preview ]
   before_action :authorize_league_owner!, only: :destroy
   before_action :authorize_owner_for_set!, only: [ :update, :photo_preview ]
@@ -43,6 +44,43 @@ class PairsController < ApplicationController
     else
       @pair.update!(seeded: params.dig(:pair, :seeded) == "1")
     end
+    redirect_to tournament_path(@tournament)
+  end
+
+  def bulk_create
+    created_count = 0
+    errors = []
+
+    bulk_pairs_params.each_with_index do |pair_params, index|
+      row_number = index + 1
+      player1_id = pair_params[:player1_id].presence
+      player2_id = pair_params[:player2_id].presence
+
+      next if player1_id.blank? && player2_id.blank?
+      if player1_id.blank? || player2_id.blank?
+        errors << "Строка #{row_number}: выберите обоих игроков."
+        next
+      end
+
+      player1 = @tournament.league.league_users.find_by(id: player1_id)
+      player2 = @tournament.league.league_users.find_by(id: player2_id)
+      unless player1 && player2
+        errors << "Строка #{row_number}: выбранные игроки не найдены в лиге."
+        next
+      end
+
+      pair = @tournament.pairs.build(player1: player1, player2: player2)
+      if pair.save
+        created_count += 1
+      else
+        errors << "Строка #{row_number}: #{pair.errors.full_messages.to_sentence}"
+      end
+    end
+
+    flash[:notice] = "Добавлено пар: #{created_count}." if created_count.positive?
+    flash[:alert] = errors.join(" ") if errors.any?
+    flash[:alert] = "Не выбрано ни одной пары." if created_count.zero? && errors.empty?
+
     redirect_to tournament_path(@tournament)
   end
 
@@ -143,6 +181,16 @@ class PairsController < ApplicationController
     unless @tournament.league.owner == current_user
       redirect_to tournament_path(@tournament), alert: "У вас нет прав для выполнения этого действия."
     end
+  end
+
+  def bulk_pairs_params
+    pairs = params.dig(:pair_bulk, :pairs)
+    return [] unless pairs
+
+    pairs.map do |pair_params|
+      next {} unless pair_params.respond_to?(:to_unsafe_h)
+      pair_params.to_unsafe_h.symbolize_keys.slice(:player1_id, :player2_id)
+    end.compact
   end
 
   PhotoPreviewSet = Struct.new(:pair1_score, :pair2_score)

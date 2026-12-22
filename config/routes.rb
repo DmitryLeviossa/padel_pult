@@ -61,6 +61,9 @@ Rails.application.routes.draw do
   resources :tournaments do
     resources :brackets, only: [ :new, :create, :destroy ]
     resources :pairs, only: [ :create, :destroy, :update ] do
+      collection do
+        post :bulk_create
+      end
       member do
         get :photo_preview
       end
