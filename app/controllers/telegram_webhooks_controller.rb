@@ -61,7 +61,7 @@ class TelegramWebhooksController < ActionController::Base
 
     setting = link_code.league.league_telegram_setting || link_code.league.build_league_telegram_setting
     setting.chat_id = chat_id
-    setting.match_results_thread_id = thread_id if thread_id.present?
+    setting.match_results_thread_id = thread_id
 
     if setting.save
       link_code.update!(used_at: Time.current)

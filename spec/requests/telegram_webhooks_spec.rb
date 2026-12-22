@@ -84,8 +84,9 @@ RSpec.describe "TelegramWebhooks", type: :request do
       expect(link_code.reload.used_at).to be_present
     end
 
-    it "does not set match_results_thread_id when /link is sent outside topic" do
+    it "clears existing match_results_thread_id when /link is sent outside topic" do
       league = create(:league)
+      create(:league_telegram_setting, league: league, chat_id: "12345", match_results_thread_id: "77")
       link_code = create(:telegram_link_code, league: league, purpose: TelegramLinkCode::PURPOSE_CHAT, code: "THREAD123", expires_at: 10.minutes.from_now)
 
       expect(TelegramBotService).to receive(:send_message) do |chat_id:, text:, thread_id: nil|
