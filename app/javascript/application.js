@@ -132,6 +132,13 @@ function fallbackCopy(text, done) {
 }
 
 document.addEventListener("submit", (e) => {
+  if (e.target.dataset.disableOnSubmit !== undefined) {
+    const submitButtons = e.target.querySelectorAll("button[type=submit], input[type=submit]")
+    submitButtons.forEach((button) => {
+      button.disabled = true
+    })
+  }
+
   if (e.target.dataset.scrollToTop) {
     sessionStorage.setItem("scroll_to_top", "1")
   } else if (e.target.dataset.turbo === "false") {
