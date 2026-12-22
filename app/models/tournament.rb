@@ -36,6 +36,7 @@
 #
 class Tournament < ApplicationRecord
   self.inheritance_column = nil
+  GROUP_LABELS = %w[А Б В Г Д Е Ж З И К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Э Ю Я].freeze
 
   ONLINE_SLIDES = {
     "standings" => { label: "Таблица результатов", types: %w[round_robin] },
@@ -96,34 +97,23 @@ class Tournament < ApplicationRecord
   def bracket_slot_labels
     return {} unless pairs_to_bracket && groups_count
 
-    total = pairs_to_bracket * groups_count
-    return {} if total < 4
-
-    n = 2**Math.log2(total).ceil
-    ru = %w[А Б В Г Д Е Ж З И К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Э Ю Я]
-    sf1 = []
-    sf2 = []
-    groups_count.times do |g_idx|
-      pairs_to_bracket.times do |rank_idx|
-        label = "#{ru[g_idx]}#{rank_idx + 1}"
-        ((g_idx + rank_idx).even? ? sf1 : sf2) << label
-      end
+    labels_by_group = Array.new(groups_count) do |g_idx|
+      Array.new(pairs_to_bracket) { |rank_idx| "#{group_label(g_idx)}#{rank_idx + 1}" }
     end
 
-    slots = Array.new(n, nil)
-    fill = ->(labels, indices) {
-      half = indices.length / 2
-      labels.each_with_index do |label, i|
-        idx = i < half ? indices[i] : indices[indices.length - 1 - (i - half)]
-        slots[idx] = label if idx
-      end
-    }
-    fill.(sf1, (0...n / 4).to_a + (3 * n / 4...n).to_a.reverse)
-    fill.(sf2, (n / 4...n / 2).to_a + (n / 2...3 * n / 4).to_a.reverse)
+    build_stage_slot_labels(labels_by_group, min_total_pairs: 4)
+  end
 
-    (n / 2).times.each_with_object({}) do |i, map|
-      map[i + 1] = { pair1: slots[i], pair2: slots[n - 1 - i] }
+  def loser_bracket_slot_labels
+    return {} unless pairs_to_bracket && groups_count
+
+    labels_by_group = inferred_group_sizes.each_with_index.map do |group_size, g_idx|
+      next [] if group_size <= pairs_to_bracket
+
+      ((pairs_to_bracket + 1)..group_size).map { |rank| "#{group_label(g_idx)}#{rank}" }
     end
+
+    build_stage_slot_labels(labels_by_group, min_total_pairs: 2)
   end
 
   def online_slides=(value)
@@ -163,6 +153,79 @@ class Tournament < ApplicationRecord
   end
 
   private
+
+  def build_stage_slot_labels(labels_by_group, min_total_pairs:)
+    total = labels_by_group.sum(&:length)
+    return {} if total < min_total_pairs
+
+    n = [ 2, 2**Math.log2(total).ceil ].max
+    slots = build_stage_slots(labels_by_group, n)
+
+    (n / 2).times.each_with_object({}) do |i, map|
+      map[i + 1] = { pair1: slots[i], pair2: slots[n - 1 - i] }
+    end
+  end
+
+  def build_stage_slots(labels_by_group, n)
+    slots = Array.new(n, nil)
+    sf1 = []
+    sf2 = []
+
+    labels_by_group.each_with_index do |group_labels, g_idx|
+      group_labels.each_with_index do |label, rank_idx|
+        ((g_idx + rank_idx).even? ? sf1 : sf2) << label
+      end
+    end
+
+    fill_stage_half(sf1, slots, (0...n / 4).to_a + (3 * n / 4...n).to_a.reverse)
+    fill_stage_half(sf2, slots, (n / 4...n / 2).to_a + (n / 2...3 * n / 4).to_a.reverse)
+    slots
+  end
+
+  def fill_stage_half(labels, slots, slot_indices)
+    half = slot_indices.length / 2
+    labels.each_with_index do |label, i|
+      idx = if i < half
+              slot_indices[i]
+            else
+              slot_indices[slot_indices.length - 1 - (i - half)]
+            end
+      slots[idx] = label if idx
+    end
+  end
+
+  def group_label(group_index)
+    GROUP_LABELS[group_index] || (group_index + 1).to_s
+  end
+
+  def inferred_group_sizes
+    assigned_sizes = assigned_group_sizes
+    return assigned_sizes if assigned_sizes.sum.positive?
+
+    total_pairs = pairs.count
+    base = total_pairs / groups_count
+    remainder = total_pairs % groups_count
+    Array.new(groups_count) { |idx| base + (idx < remainder ? 1 : 0) }
+  end
+
+  def assigned_group_sizes
+    sizes = Array.new(groups_count, 0)
+    assigned = Hash.new { |h, k| h[k] = [] }
+
+    matches.group_stage
+           .joins(:bracket)
+           .where(brackets: { group_number: 1..groups_count })
+           .pluck("brackets.group_number", :pair1_id, :pair2_id)
+           .each do |group_number, pair1_id, pair2_id|
+      assigned[group_number].concat([ pair1_id, pair2_id ].compact)
+    end
+
+    (1..groups_count).each do |group_number|
+      sizes[group_number - 1] = assigned[group_number].uniq.count
+    end
+
+    sizes
+  end
 
   def league_quota_available
     return unless league&.tournaments_quota

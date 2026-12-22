@@ -86,6 +86,29 @@ RSpec.describe Tournament, type: :model do
     end
   end
 
+  describe "#loser_bracket_slot_labels" do
+    let(:league) { create(:league) }
+    let(:tournament) do
+      create(:tournament, :registration, league: league, type: :mixed, groups_count: 2, pairs_to_bracket: 1, max_participants: 8)
+    end
+
+    it "builds placeholders for non-qualifying mixed group positions" do
+      4.times do
+        lu1 = create(:league_user, league: league)
+        lu2 = create(:league_user, league: league)
+        create(:pair, tournament: tournament, player1: lu1, player2: lu2)
+      end
+
+      labels = tournament.loser_bracket_slot_labels.values.flat_map(&:values).compact
+      expect(labels).to contain_exactly("А2", "Б2")
+    end
+
+    it "returns empty labels when there are no loser-bracket slots" do
+      tournament.update!(pairs_to_bracket: 2)
+      expect(tournament.loser_bracket_slot_labels).to eq({})
+    end
+  end
+
   describe "tournaments_quota enforcement" do
     context "when league has quota remaining" do
       let(:league) { create(:league, tournaments_quota: 3) }

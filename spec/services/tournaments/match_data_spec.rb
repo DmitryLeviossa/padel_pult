@@ -19,7 +19,7 @@ RSpec.describe Tournaments::MatchData do
         :third_place_match, :group_data,
         :loser_bracket_rounds, :loser_third_place_match,
         :custom_bracket_data, :custom_group_data, :result_card_matches,
-        :bracket_slot_labels
+        :bracket_slot_labels, :loser_bracket_slot_labels
       )
     end
   end
