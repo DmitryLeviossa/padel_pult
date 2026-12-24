@@ -19,7 +19,7 @@ class TelegramBotService
     end
   end
 
-  def self.send_photo(chat_id:, image_path:, thread_id: nil)
+  def self.send_photo(chat_id:, image_path:, thread_id: nil, caption: nil)
     token = ENV["TELEGRAM_BOT_TOKEN"]
     return unless token.present? && chat_id.present?
 
@@ -35,6 +35,12 @@ class TelegramBotService
       body += "--#{boundary}\r\n" \
               "Content-Disposition: form-data; name=\"message_thread_id\"\r\n\r\n" \
               "#{thread_id}\r\n"
+    end
+
+    if caption.present?
+      body += "--#{boundary}\r\n" \
+              "Content-Disposition: form-data; name=\"caption\"\r\n\r\n" \
+              "#{caption}\r\n"
     end
 
     body += "--#{boundary}\r\n" \

@@ -71,10 +71,15 @@ css:
                 button.btn.btn-secondary type="button" data-bs-dismiss="modal" Отмена
                 button.btn.btn-primary type="submit" Сохранить
 
+- group_brackets_by_number = tournament.brackets.select(&:group_stage?).index_by(&:group_number)
 .row
   - group_data.each do |gd|
     .col-md-6
-      h5.mt-3.mb-2= "Группа #{ru_letters[gd[:group_number] - 1] || gd[:group_number]}"
+      .d-flex.align-items-center.gap-2.mt-3.mb-2
+        h5.mb-0= "Группа #{ru_letters[gd[:group_number] - 1] || gd[:group_number]}"
+        - group_bracket = group_brackets_by_number[gd[:group_number]]
+        - if group_bracket
+          = render "brackets/send_to_telegram_button", tournament: tournament, bracket: group_bracket
       .table-responsive
         table.table.table-bordered.table-sm.group-cross-table
           thead.table-light
@@ -147,7 +152,10 @@ css:
 / ── Main bracket ───────────────────────────────────────────────────────────
 - if bracket_rounds.any?
   .d-flex.justify-content-between.align-items-center.mt-5.mb-3
-    h4.mb-0 Основной турнир
+    .d-flex.align-items-center.gap-2
+      h4.mb-0 Основной турнир
+      - if main_bracket
+        = render "brackets/send_to_telegram_button", tournament: tournament, bracket: main_bracket
     - if is_owner && !tournament.completed?
       .d-flex.gap-2
         - if bracket_unseeded
@@ -246,7 +254,10 @@ css:
 / ── Consolation bracket ─────────────────────────────────────────────────────
 - if loser_bracket_rounds&.any?
   .d-flex.justify-content-between.align-items-center.mt-5.mb-3
-    h4.mb-0 Доп. турнир
+    .d-flex.align-items-center.gap-2
+      h4.mb-0 Доп. турнир
+      - if loser_bracket
+        = render "brackets/send_to_telegram_button", tournament: tournament, bracket: loser_bracket
     - if is_owner && !tournament.completed? && loser_bracket
       = link_to tournament_bracket_path(tournament, loser_bracket), data: { turbo_method: :delete, turbo_confirm: "Удалить доп. турнир? Все матчи будут удалены." }, class: "btn btn-outline-danger btn-sm" do
         i.bi.bi-trash

@@ -214,7 +214,7 @@
     {
       "id": "1797960755383",
       "title": "отправка фото отдельных групп и сеток в телеграмм",
-      "category": "TODO",
+      "category": "Active",
       "dueDate": null,
       "completed": false
     },
@@ -222,6 +222,13 @@
       "id": "1797960853898",
       "title": "Все действия турнира должны быть в дропдауне под бредкрамсами",
       "category": "TODO",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1798111338142",
+      "title": "Подключение СБП",
+      "category": "Backlog",
       "dueDate": null,
       "completed": false
     },
@@ -242,14 +249,35 @@
     {
       "id": "1797960883247",
       "title": "статистика по боту",
-      "category": "Active",
+      "category": "Completed",
       "dueDate": null,
-      "completed": false
+      "completed": true
     },
     {
       "id": "1797934417278",
       "title": "Купить и установить домен",
       "category": "Active",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1798107311553",
+      "title": "Фильтр по статусу на админ турнирах",
+      "category": "TODO",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1798107353554",
+      "title": "сделать админ страницу как неймспейс и использовать отдельные экшены для табов",
+      "category": "TODO",
+      "dueDate": null,
+      "completed": false
+    },
+    {
+      "id": "1798108329384",
+      "title": "Удаление логов из админ бот",
+      "category": "TODO",
       "dueDate": null,
       "completed": false
     }

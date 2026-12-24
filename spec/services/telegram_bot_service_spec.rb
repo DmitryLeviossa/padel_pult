@@ -38,6 +38,7 @@ RSpec.describe TelegramBotService do
         expect(stub).to receive(:request) do |req|
           expect(req.body).to include("chat_id")
           expect(req.body).not_to include("message_thread_id")
+          expect(req.body).not_to include("caption")
           response
         end
 
@@ -59,6 +60,23 @@ RSpec.describe TelegramBotService do
         end
 
         described_class.send_photo(chat_id: chat_id, thread_id: "99", image_path: image_path)
+      end
+    end
+
+    context "with caption provided" do
+      it "sends a multipart request with caption" do
+        stub = instance_double(Net::HTTP)
+        allow(Net::HTTP).to receive(:start).and_yield(stub)
+
+        response = instance_double(Net::HTTPResponse)
+        expect(stub).to receive(:request) do |req|
+          body = req.body.dup.force_encoding("UTF-8")
+          expect(body).to include("caption")
+          expect(body).to include("Группа А")
+          response
+        end
+
+        described_class.send_photo(chat_id: chat_id, image_path: image_path, caption: "Группа А")
       end
     end
   end

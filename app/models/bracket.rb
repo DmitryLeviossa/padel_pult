@@ -40,4 +40,17 @@ class Bracket < ApplicationRecord
       false
     end
   end
+
+  def display_title
+    return name if name.present?
+
+    if group_stage?
+      letter = Match::GROUP_LETTERS[group_number - 1] || group_number.to_s
+      "Группа #{letter}"
+    elsif loser_bracket?
+      "Доп. турнир"
+    else
+      "Основной турнир"
+    end
+  end
 end

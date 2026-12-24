@@ -61,7 +61,11 @@ Rails.application.routes.draw do
   end
 
   resources :tournaments do
-    resources :brackets, only: [ :new, :create, :destroy ]
+    resources :brackets, only: [ :new, :create, :destroy ] do
+      member do
+        post :send_to_telegram
+      end
+    end
     resources :pairs, only: [ :create, :destroy, :update ] do
       collection do
         post :bulk_create

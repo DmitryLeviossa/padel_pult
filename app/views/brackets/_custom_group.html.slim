@@ -12,7 +12,9 @@ css:
   .group-cross-table th.seeded-col { background-color: rgba(255, 193, 7, 0.08); }
 
 .d-flex.justify-content-between.align-items-center.mt-5.mb-3 id="bracket-#{bracket.id}"
-  h4.mb-0= bracket.name
+  .d-flex.align-items-center.gap-2
+    h4.mb-0= bracket.name
+    = render "brackets/send_to_telegram_button", tournament: tournament, bracket: bracket
   .d-flex.align-items-center.gap-3
     small.text-muted= "#{bracket.pairs_count} пар"
     - if is_owner && !tournament.completed?
