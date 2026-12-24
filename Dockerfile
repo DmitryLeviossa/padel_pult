@@ -52,7 +52,8 @@ RUN bundle install && \
 # Install node modules
 COPY package.json yarn.lock ./
 # Yarn classic is more stable here with frozen lockfile + longer network timeout.
-RUN yarn install --frozen-lockfile --network-timeout 600000
+# ignore-engines avoids hard failures on strict engine checks in CI builders.
+RUN yarn install --frozen-lockfile --network-timeout 600000 --ignore-engines
 
 # Copy application code
 COPY . .
