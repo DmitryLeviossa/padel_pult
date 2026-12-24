@@ -31,6 +31,17 @@ class Admin::LeaguesController < ApplicationController
     redirect_to admin_leagues_path(tab: "bot"), notice: "Логи бота удалены."
   end
 
+  def destroy_bot_request
+    bot_request = TelegramBotRequest.find_by(id: params[:id])
+
+    if bot_request
+      bot_request.destroy
+      redirect_to admin_leagues_path(tab: "bot", bot_page: params[:bot_page]), notice: "Запись лога удалена."
+    else
+      redirect_to admin_leagues_path(tab: "bot", bot_page: params[:bot_page]), alert: "Запись лога не найдена."
+    end
+  end
+
   private
 
   def require_admin!

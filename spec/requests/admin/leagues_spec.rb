@@ -168,4 +168,55 @@ RSpec.describe "Admin::Leagues", type: :request do
       end
     end
   end
+
+  describe "DELETE /admin/leagues/bot_requests/:id" do
+    context "as admin" do
+      before { sign_in admin }
+
+      it "deletes one bot request log and keeps other logs" do
+        request_to_delete = create(:telegram_bot_request)
+        request_to_keep = create(:telegram_bot_request)
+
+        expect do
+          delete bot_request_admin_leagues_path(request_to_delete, tab: "bot", bot_page: 2)
+        end.to change(TelegramBotRequest, :count).from(2).to(1)
+
+        expect(TelegramBotRequest.exists?(request_to_delete.id)).to be(false)
+        expect(TelegramBotRequest.exists?(request_to_keep.id)).to be(true)
+        expect(response).to redirect_to(admin_leagues_path(tab: "bot", bot_page: "2"))
+      end
+
+      it "redirects with alert when log is not found" do
+        delete bot_request_admin_leagues_path(id: 999_999, tab: "bot")
+
+        expect(response).to redirect_to(admin_leagues_path(tab: "bot"))
+      end
+    end
+
+    context "as non-admin" do
+      before { sign_in other }
+
+      it "redirects to root and does not delete logs" do
+        request_to_delete = create(:telegram_bot_request)
+
+        expect do
+          delete bot_request_admin_leagues_path(request_to_delete)
+        end.not_to change(TelegramBotRequest, :count)
+
+        expect(response).to redirect_to(root_path)
+      end
+    end
+
+    context "as guest" do
+      it "redirects to sign in and does not delete logs" do
+        request_to_delete = create(:telegram_bot_request)
+
+        expect do
+          delete bot_request_admin_leagues_path(request_to_delete)
+        end.not_to change(TelegramBotRequest, :count)
+
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+  end
 end

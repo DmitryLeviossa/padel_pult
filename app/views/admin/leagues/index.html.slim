@@ -253,6 +253,7 @@
                     th Действие
                     th Пользователь
                     th Сообщение
+                    th.text-end
                 tbody
                   - @bot_requests.each do |request|
                     tr
@@ -264,6 +265,12 @@
                         - if request.username_handle.present? && request.display_user_name != request.username_handle
                           .text-muted.small= request.username_handle
                       td= request.message_text.presence || "—"
+                      td.text-end
+                        = button_to "Удалить",
+                            bot_request_admin_leagues_path(request, tab: "bot", bot_page: @bot_requests_current_page),
+                            method: :delete,
+                            class: "btn btn-outline-danger btn-sm",
+                            form: { data: { turbo_confirm: "Удалить эту запись лога?" } }
         - if @bot_requests_total_pages > 1
           nav.mt-3 aria-label="Пагинация запросов бота"
             ul.pagination.pagination-sm.mb-0

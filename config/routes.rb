@@ -58,6 +58,7 @@ Rails.application.routes.draw do
     resources :leagues, only: [:index, :update] do
       collection do
         delete :clear_bot_requests
+        delete "bot_requests/:id", action: :destroy_bot_request, as: :bot_request
       end
     end
     resources :clubs, only: [:create]
