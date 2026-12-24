@@ -38,6 +38,17 @@ RSpec.describe "Admin tournaments", type: :request do
         expect(response.body).to include("Осенний кубок")
         expect(response.body).not_to include("Весенний кубок")
       end
+
+      it "filters by status" do
+        tournament.update_column(:status, "active")
+        other_tournament.update_column(:status, "draft")
+
+        get admin_leagues_path(tab: "tournaments", tournament_status: "active")
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Весенний кубок")
+        expect(response.body).not_to include("Осенний кубок")
+      end
     end
 
     context "as non-admin" do

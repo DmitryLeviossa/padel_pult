@@ -40,6 +40,9 @@ class Admin::LeaguesController < ApplicationController
     scope = Tournament.includes(:league).order(id: :desc)
     scope = scope.where(id: params[:tournament_id]) if params[:tournament_id].present?
     scope = scope.where(league_id: params[:league_id]) if params[:league_id].present?
+    if params[:tournament_status].present?
+      scope = Tournament.statuses.key?(params[:tournament_status]) ? scope.where(status: params[:tournament_status]) : scope.none
+    end
     scope
   end
 end

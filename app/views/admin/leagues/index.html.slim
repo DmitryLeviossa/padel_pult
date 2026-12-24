@@ -1,7 +1,7 @@
 - content_for :title, "Админ"
 - active_tab = %w[quotas clubs users statistics tournaments bot].include?(params[:tab]) ? params[:tab] : "quotas"
 - tournament_statuses = [["Черновик", "draft"], ["Регистрация", "registration"], ["Активный", "active"], ["Завершён", "completed"], ["Отменён", "cancelled"]]
-- tournaments_filtered = params[:tournament_id].present? || params[:league_id].present?
+- tournaments_filtered = params[:tournament_id].present? || params[:league_id].present? || params[:tournament_status].present?
 
 .container.py-4
   .d-flex.align-items-center.justify-content-between.mb-4
@@ -182,6 +182,12 @@
           = label_tag :league_id, "Лига", class: "form-label mb-1"
           = select_tag :league_id,
               options_from_collection_for_select(@leagues, :id, :name, params[:league_id].presence),
+              include_blank: "Все",
+              class: "form-select"
+        .col-12.col-md-3
+          = label_tag :tournament_status, "Статус", class: "form-label mb-1"
+          = select_tag :tournament_status,
+              options_for_select(tournament_statuses, params[:tournament_status].presence),
               include_blank: "Все",
               class: "form-select"
         .col-auto
