@@ -3,10 +3,23 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    command: ["./bin/thrust", "./bin/rails", "server"]
+    command: ["./bin/rails", "server", "-b", "0.0.0.0", "-p", "3000"]
     environment:
       RAILS_ENV: production
       PORT: 3000
+      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${AWS_REGION}
+      AWS_BUCKET: ${AWS_BUCKET}
+      AWS_S3_ENDPOINT: ${AWS_S3_ENDPOINT}
+      APP_HOST: ${APP_HOST}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_SUPPORT_CONTACT: ${TELEGRAM_SUPPORT_CONTACT}
+      FORCE_SSL: ${FORCE_SSL}
     ports:
       - "3000:3000"
     restart: unless-stopped
@@ -18,4 +31,17 @@ services:
     command: ["bundle", "exec", "sidekiq", "-C", "config/sidekiq.yml"]
     environment:
       RAILS_ENV: production
+      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+      AWS_REGION: ${AWS_REGION}
+      AWS_BUCKET: ${AWS_BUCKET}
+      AWS_S3_ENDPOINT: ${AWS_S3_ENDPOINT}
+      APP_HOST: ${APP_HOST}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_SUPPORT_CONTACT: ${TELEGRAM_SUPPORT_CONTACT}
+      FORCE_SSL: ${FORCE_SSL}
     restart: unless-stopped
