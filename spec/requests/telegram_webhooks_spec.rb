@@ -130,16 +130,16 @@ RSpec.describe "TelegramWebhooks", type: :request do
 
     it "does not respond for unknown commands" do
       expect(TelegramBotService).not_to receive(:send_message)
-
-      post "/telegram/webhook", params: {
-        message: {
-          chat: { id: "12345" },
-          text: "/unknown"
-        }
-      }, as: :json
+      expect do
+        post "/telegram/webhook", params: {
+          message: {
+            chat: { id: "12345" },
+            text: "/unknown"
+          }
+        }, as: :json
+      end.not_to change(TelegramBotRequest, :count)
 
       expect(response).to have_http_status(:ok)
-      expect(TelegramBotRequest.order(:id).last.action).to eq(TelegramBotRequest::ACTION_UNKNOWN)
     end
   end
 end

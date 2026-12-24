@@ -7,6 +7,8 @@ class TelegramWebhooksController < ActionController::Base
     thread_id = params.dig(:message, :message_thread_id).to_s.presence
     action = action_for(message_text)
 
+    return head :ok if action == TelegramBotRequest::ACTION_UNKNOWN
+
     log_bot_request(action: action, chat_id: chat_id, thread_id: thread_id, message_text: message_text)
 
     if chat_id.present?
