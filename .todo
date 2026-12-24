@@ -249,9 +249,9 @@
     {
       "id": "1797934417278",
       "title": "Купить и установить домен",
-      "category": "Active",
+      "category": "Completed",
       "dueDate": null,
-      "completed": false
+      "completed": true
     },
     {
       "id": "1798107311553",
@@ -263,9 +263,9 @@
     {
       "id": "1798107353554",
       "title": "сделать админ страницу как неймспейс и использовать отдельные экшены для табов",
-      "category": "TODO",
+      "category": "Completed",
       "dueDate": null,
-      "completed": false
+      "completed": true
     },
     {
       "id": "1798108329384",
@@ -273,6 +273,20 @@
       "category": "Completed",
       "dueDate": null,
       "completed": true
+    },
+    {
+      "id": "1798127639701",
+      "title": "миграция ДБ",
+      "category": "Completed",
+      "dueDate": null,
+      "completed": true
+    },
+    {
+      "id": "1798127646937",
+      "title": "Миграция S3",
+      "category": "TODO",
+      "dueDate": null,
+      "completed": false
     }
   ]
 }
