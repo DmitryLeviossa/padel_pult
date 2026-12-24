@@ -26,6 +26,11 @@ class Admin::LeaguesController < ApplicationController
     end
   end
 
+  def clear_bot_requests
+    TelegramBotRequest.delete_all
+    redirect_to admin_leagues_path(tab: "bot"), notice: "Логи бота удалены."
+  end
+
   private
 
   def require_admin!

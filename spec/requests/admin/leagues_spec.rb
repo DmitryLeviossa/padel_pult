@@ -126,4 +126,46 @@ RSpec.describe "Admin::Leagues", type: :request do
       end
     end
   end
+
+  describe "DELETE /admin/leagues/clear_bot_requests" do
+    context "as admin" do
+      before { sign_in admin }
+
+      it "deletes all bot request logs and redirects to the bot tab" do
+        create_list(:telegram_bot_request, 3)
+
+        expect do
+          delete clear_bot_requests_admin_leagues_path
+        end.to change(TelegramBotRequest, :count).from(3).to(0)
+
+        expect(response).to redirect_to(admin_leagues_path(tab: "bot"))
+      end
+    end
+
+    context "as non-admin" do
+      before { sign_in other }
+
+      it "redirects to root and does not delete logs" do
+        create_list(:telegram_bot_request, 2)
+
+        expect do
+          delete clear_bot_requests_admin_leagues_path
+        end.not_to change(TelegramBotRequest, :count)
+
+        expect(response).to redirect_to(root_path)
+      end
+    end
+
+    context "as guest" do
+      it "redirects to sign in and does not delete logs" do
+        create_list(:telegram_bot_request, 2)
+
+        expect do
+          delete clear_bot_requests_admin_leagues_path
+        end.not_to change(TelegramBotRequest, :count)
+
+        expect(response).to redirect_to(new_user_session_path)
+      end
+    end
+  end
 end

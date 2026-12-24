@@ -214,9 +214,9 @@
     {
       "id": "1797960853898",
       "title": "Все действия турнира должны быть в дропдауне под бредкрамсами",
-      "category": "TODO",
+      "category": "Completed",
       "dueDate": null,
-      "completed": false
+      "completed": true
     },
     {
       "id": "1798111338142",
@@ -256,9 +256,9 @@
     {
       "id": "1798107311553",
       "title": "Фильтр по статусу на админ турнирах",
-      "category": "TODO",
+      "category": "Completed",
       "dueDate": null,
-      "completed": false
+      "completed": true
     },
     {
       "id": "1798107353554",

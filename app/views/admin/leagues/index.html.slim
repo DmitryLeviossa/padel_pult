@@ -232,8 +232,15 @@
         p.text-muted Турниров пока нет.
 
     #bot.tab-pane.fade class=("show active" if active_tab == "bot") role="tabpanel"
-      p.text-muted.small.mb-3
-        | Лог всех запросов Telegram-бота. Время отображается в UTC+3.
+      .d-flex.flex-wrap.justify-content-between.align-items-center.gap-2.mb-3
+        p.text-muted.small.mb-0
+          | Лог всех запросов Telegram-бота. Время отображается в UTC+3.
+        - if @bot_requests_total_count.positive?
+          = button_to "Очистить лог",
+              clear_bot_requests_admin_leagues_path,
+              method: :delete,
+              class: "btn btn-outline-danger btn-sm",
+              form: { data: { turbo_confirm: "Удалить все записи лога бота?" } }
       - if @bot_requests.any?
         .card
           .card-body.p-0
