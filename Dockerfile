@@ -51,7 +51,8 @@ RUN bundle install && \
 
 # Install node modules
 COPY package.json yarn.lock ./
-RUN yarn install --immutable
+# Yarn classic is more stable here with frozen lockfile + longer network timeout.
+RUN yarn install --frozen-lockfile --network-timeout 600000
 
 # Copy application code
 COPY . .
