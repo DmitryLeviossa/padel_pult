@@ -1,0 +1,62 @@
+- content_for :title, "Админ"
+- active_tab = :tournaments
+
+= render "admin/shared/header", active_tab:
+
+.container.pb-4
+  = form_with url: admin_tournaments_path, method: :get, class: "row g-2 align-items-end mb-3" do |f|
+    .col-6.col-sm-auto
+      = label_tag :tournament_id, "ID", class: "form-label mb-1"
+      = number_field_tag :tournament_id, params[:tournament_id], class: "form-control", min: 1, style: "width: 120px;"
+    .col-12.col-md-4
+      = label_tag :league_id, "Лига", class: "form-label mb-1"
+      = select_tag :league_id,
+          options_from_collection_for_select(@leagues, :id, :name, params[:league_id].presence),
+          include_blank: "Все",
+          class: "form-select"
+    .col-12.col-md-3
+      = label_tag :tournament_status, "Статус", class: "form-label mb-1"
+      = select_tag :tournament_status,
+          options_for_select(@tournament_statuses, params[:tournament_status].presence),
+          include_blank: "Все",
+          class: "form-select"
+    .col-auto
+      = f.submit "Найти", class: "btn btn-primary"
+    - if @tournaments_filtered
+      .col-auto
+        = link_to "Сбросить", admin_tournaments_path, class: "btn btn-outline-secondary"
+
+  p.text-muted.small.mb-3
+    | Смена статуса записывается напрямую: очки не начисляются и участники не уведомляются.
+
+  - if @tournaments.any?
+    .card
+      .card-body.p-0
+        .table-responsive
+          table.table.table-hover.align-middle.mb-0
+            thead
+              tr
+                th #
+                th Название
+                th Лига
+                th Даты
+                th Статус
+            tbody
+              - @tournaments.each do |tournament|
+                tr
+                  td.text-muted= tournament.id
+                  td= link_to tournament.name, tournament_path(tournament)
+                  td= link_to tournament.league.name, league_path(tournament.league)
+                  td= tournament_date_range(tournament)
+                  td
+                    = form_with model: tournament, url: admin_tournament_path(tournament), method: :patch,
+                        data: { controller: "admin-quota", turbo: true } do |f|
+                      = f.select :status, @tournament_statuses, {},
+                          class: "form-select form-select-sm",
+                          style: "width: 160px; display: inline-block;",
+                          data: { action: "change->admin-quota#save", "admin-quota-target": "input" }
+                      span.ms-2.text-success.d-none data-admin-quota-target="saved" ✓
+  - elsif @tournaments_filtered
+    p.text-muted Ничего не найдено.
+  - else
+    p.text-muted Турниров пока нет.

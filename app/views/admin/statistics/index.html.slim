@@ -1,0 +1,50 @@
+- content_for :title, "Админ"
+- active_tab = :statistics
+
+= render "admin/shared/header", active_tab:
+
+.container.pb-4
+  .d-flex.flex-wrap.gap-2.mb-3
+    - Admin::FinanceStatistics::PRESETS.each do |key, label|
+      = link_to label, admin_statistics_path(period: key),
+          class: "btn btn-sm #{@finance.period == key ? "btn-primary" : "btn-outline-secondary"}"
+
+  = form_with url: admin_statistics_path, method: :get, class: "row g-2 align-items-end mb-3" do |f|
+    = hidden_field_tag :period, "custom"
+    .col-6.col-sm-auto
+      = label_tag :from, "С", class: "form-label mb-1"
+      = date_field_tag :from, @finance.from, class: "form-control", required: true
+    .col-6.col-sm-auto
+      = label_tag :to, "По", class: "form-label mb-1"
+      = date_field_tag :to, @finance.to, class: "form-control", required: true
+    .col-12.col-sm-auto
+      = f.submit "Показать", class: "btn btn-primary"
+
+  p.text-muted.small.mb-3
+    | Доход лиги — число турниров, созданных за период, умноженное на её цену.
+    - if @finance.from && @finance.to
+      |  #{l(@finance.from)} — #{l(@finance.to)}.
+
+  .card
+    .card-body
+      - if @finance.slices.any?
+        .row.align-items-center.g-4
+          .col-lg-5
+            .mx-auto style="max-width: 280px;"
+              = finance_pie_svg(@finance.slices)
+            .text-center.mt-3
+              .fs-4.fw-bold= rubles(@finance.total_amount)
+              .text-muted.small= tournaments_label(@finance.total_count)
+          .col-lg-7
+            .list-group.list-group-flush
+              - @finance.slices.each_with_index do |slice, index|
+                .list-group-item.bg-transparent.d-flex.align-items-center.gap-2.px-0
+                  span.flex-shrink-0.rounded-circle aria-hidden="true" style="width: 12px; height: 12px; background: #{finance_pie_color(index)};"
+                  .flex-grow-1
+                    = link_to slice.league.name, league_path(slice.league)
+                    .text-muted.small
+                      = tournaments_label(slice.tournaments_count)
+                      |  · #{number_to_percentage(slice.amount.to_f / @finance.total_amount * 100, precision: 0)}
+                  .fw-semibold.text-nowrap= rubles(slice.amount)
+      - else
+        p.text-muted.mb-0 За выбранный период турниров нет.

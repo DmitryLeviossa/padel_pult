@@ -55,14 +55,16 @@ Rails.application.routes.draw do
   resources :clubs, only: [:index, :show]
 
   namespace :admin do
-    resources :leagues, only: [:index, :update] do
+    resources :leagues, only: [:index, :update]
+    resources :clubs, only: [:index, :create]
+    resources :users, only: [:index]
+    resources :statistics, only: [:index]
+    resources :tournaments, only: [:index, :update]
+    resources :bot_requests, only: [:index, :destroy] do
       collection do
-        delete :clear_bot_requests
-        delete "bot_requests/:id", action: :destroy_bot_request, as: :bot_request
+        delete :clear
       end
     end
-    resources :clubs, only: [:create]
-    resources :tournaments, only: [:update]
   end
 
   resources :tournaments do

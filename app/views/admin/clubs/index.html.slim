@@ -1,0 +1,37 @@
+- content_for :title, "Админ"
+- active_tab = :clubs
+
+= render "admin/shared/header", active_tab:
+
+.container.pb-4
+  .card.mb-4
+    .card-body
+      = form_with url: admin_clubs_path, scope: :club, class: "row g-3 align-items-end" do |f|
+        .col-md-4
+          = f.label :name, "Название", class: "form-label"
+          = f.text_field :name, class: "form-control", required: true
+        .col-md-4
+          = f.label :address, "Адрес", class: "form-label"
+          = f.text_field :address, class: "form-control"
+        .col-md-3
+          = f.label :logo, "Логотип", class: "form-label"
+          = f.file_field :logo, class: "form-control", accept: "image/*"
+        .col-md-1
+          = f.submit "Создать", class: "btn btn-primary w-100"
+
+  - if @clubs.any?
+    .card
+      .card-body.p-0
+        .table-responsive
+          table.table.table-hover.align-middle.mb-0
+            thead
+              tr
+                th Название
+                th Адрес
+            tbody
+              - @clubs.each do |club|
+                tr
+                  td= link_to club.name, club_path(club)
+                  td= club.address.presence || "—"
+  - else
+    p.text-muted Клубов пока нет.

@@ -7,7 +7,7 @@ RSpec.describe "Admin::Leagues", type: :request do
   let(:other) { create(:user) }
   let(:league) { create(:league) }
 
-  describe "GET /admin/leagues" do
+  describe "GET admin tabs" do
     context "as admin" do
       before { sign_in admin }
 
@@ -18,7 +18,7 @@ RSpec.describe "Admin::Leagues", type: :request do
           older = create(:tournament, league: priced)
           older.update_column(:created_at, Time.zone.local(2026, 11, 10, 12))
 
-          get admin_leagues_path(tab: "statistics", period: "current_month")
+          get admin_statistics_path(period: "current_month")
         end
 
         expect(response).to have_http_status(:ok)
@@ -30,7 +30,7 @@ RSpec.describe "Admin::Leagues", type: :request do
         expect(response.body).not_to include("4 000 ₽")
       end
 
-      it "shows bot requests in the Бот tab with pagination by 100 rows" do
+      it "shows bot requests with pagination by 100 rows" do
         older_request = create(:telegram_bot_request, action: TelegramBotRequest::ACTION_HELP, message_text: "/help", username: "very_old_user", requested_at: 3.hours.ago)
         newest_request = create(
           :telegram_bot_request,
@@ -43,7 +43,7 @@ RSpec.describe "Admin::Leagues", type: :request do
         )
         create_list(:telegram_bot_request, 100, requested_at: 2.hours.ago)
 
-        get admin_leagues_path(tab: "bot")
+        get admin_bot_requests_path
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Бот")
@@ -59,7 +59,7 @@ RSpec.describe "Admin::Leagues", type: :request do
         oldest_request = create(:telegram_bot_request, action: TelegramBotRequest::ACTION_HELP, message_text: "/help", username: "oldest_user", requested_at: 3.hours.ago)
         create_list(:telegram_bot_request, 100, requested_at: 2.hours.ago)
 
-        get admin_leagues_path(tab: "bot", bot_page: 2)
+        get admin_bot_requests_path(bot_page: 2)
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include(oldest_request.username)
@@ -127,7 +127,7 @@ RSpec.describe "Admin::Leagues", type: :request do
     end
   end
 
-  describe "DELETE /admin/leagues/clear_bot_requests" do
+  describe "DELETE /admin/bot_requests/clear" do
     context "as admin" do
       before { sign_in admin }
 
@@ -135,10 +135,10 @@ RSpec.describe "Admin::Leagues", type: :request do
         create_list(:telegram_bot_request, 3)
 
         expect do
-          delete clear_bot_requests_admin_leagues_path
+          delete clear_admin_bot_requests_path
         end.to change(TelegramBotRequest, :count).from(3).to(0)
 
-        expect(response).to redirect_to(admin_leagues_path(tab: "bot"))
+        expect(response).to redirect_to(admin_bot_requests_path)
       end
     end
 
@@ -149,7 +149,7 @@ RSpec.describe "Admin::Leagues", type: :request do
         create_list(:telegram_bot_request, 2)
 
         expect do
-          delete clear_bot_requests_admin_leagues_path
+          delete clear_admin_bot_requests_path
         end.not_to change(TelegramBotRequest, :count)
 
         expect(response).to redirect_to(root_path)
@@ -161,7 +161,7 @@ RSpec.describe "Admin::Leagues", type: :request do
         create_list(:telegram_bot_request, 2)
 
         expect do
-          delete clear_bot_requests_admin_leagues_path
+          delete clear_admin_bot_requests_path
         end.not_to change(TelegramBotRequest, :count)
 
         expect(response).to redirect_to(new_user_session_path)
@@ -169,7 +169,7 @@ RSpec.describe "Admin::Leagues", type: :request do
     end
   end
 
-  describe "DELETE /admin/leagues/bot_requests/:id" do
+  describe "DELETE /admin/bot_requests/:id" do
     context "as admin" do
       before { sign_in admin }
 
@@ -178,18 +178,18 @@ RSpec.describe "Admin::Leagues", type: :request do
         request_to_keep = create(:telegram_bot_request)
 
         expect do
-          delete bot_request_admin_leagues_path(request_to_delete, tab: "bot", bot_page: 2)
+          delete admin_bot_request_path(request_to_delete, bot_page: 2)
         end.to change(TelegramBotRequest, :count).from(2).to(1)
 
         expect(TelegramBotRequest.exists?(request_to_delete.id)).to be(false)
         expect(TelegramBotRequest.exists?(request_to_keep.id)).to be(true)
-        expect(response).to redirect_to(admin_leagues_path(tab: "bot", bot_page: "2"))
+        expect(response).to redirect_to(admin_bot_requests_path(bot_page: "2"))
       end
 
       it "redirects with alert when log is not found" do
-        delete bot_request_admin_leagues_path(id: 999_999, tab: "bot")
+        delete admin_bot_request_path(id: 999_999)
 
-        expect(response).to redirect_to(admin_leagues_path(tab: "bot"))
+        expect(response).to redirect_to(admin_bot_requests_path)
       end
     end
 
@@ -200,7 +200,7 @@ RSpec.describe "Admin::Leagues", type: :request do
         request_to_delete = create(:telegram_bot_request)
 
         expect do
-          delete bot_request_admin_leagues_path(request_to_delete)
+          delete admin_bot_request_path(request_to_delete)
         end.not_to change(TelegramBotRequest, :count)
 
         expect(response).to redirect_to(root_path)
@@ -212,7 +212,7 @@ RSpec.describe "Admin::Leagues", type: :request do
         request_to_delete = create(:telegram_bot_request)
 
         expect do
-          delete bot_request_admin_leagues_path(request_to_delete)
+          delete admin_bot_request_path(request_to_delete)
         end.not_to change(TelegramBotRequest, :count)
 
         expect(response).to redirect_to(new_user_session_path)

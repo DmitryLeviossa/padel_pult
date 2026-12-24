@@ -1,0 +1,20 @@
+.container.py-4
+  .d-flex.align-items-center.justify-content-between.mb-4
+    h1.mb-0 Админ
+    = link_to "/sidekiq", class: "btn btn-outline-secondary btn-sm", target: "_blank" do
+      i.bi.bi-gear.me-1
+      | Sidekiq
+
+  ul.nav.nav-tabs.mb-3
+    li.nav-item
+      = link_to "Квоты", admin_leagues_path, class: "nav-link #{'active' if active_tab == :quotas}"
+    li.nav-item
+      = link_to "Клубы", admin_clubs_path, class: "nav-link #{'active' if active_tab == :clubs}"
+    li.nav-item
+      = link_to "Пользователи (#{@admin_users_count})", admin_users_path, class: "nav-link #{'active' if active_tab == :users}"
+    li.nav-item
+      = link_to "Статистика", admin_statistics_path, class: "nav-link #{'active' if active_tab == :statistics}"
+    li.nav-item
+      = link_to "Турниры (#{@admin_tournaments_count})", admin_tournaments_path, class: "nav-link #{'active' if active_tab == :tournaments}"
+    li.nav-item
+      = link_to "Бот (#{@admin_bot_requests_count})", admin_bot_requests_path, class: "nav-link #{'active' if active_tab == :bot}"

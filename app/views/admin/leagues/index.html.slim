@@ -1,291 +1,45 @@
 - content_for :title, "Админ"
-- active_tab = %w[quotas clubs users statistics tournaments bot].include?(params[:tab]) ? params[:tab] : "quotas"
-- tournament_statuses = [["Черновик", "draft"], ["Регистрация", "registration"], ["Активный", "active"], ["Завершён", "completed"], ["Отменён", "cancelled"]]
-- tournaments_filtered = params[:tournament_id].present? || params[:league_id].present? || params[:tournament_status].present?
+- active_tab = :quotas
 
-.container.py-4
-  .d-flex.align-items-center.justify-content-between.mb-4
-    h1.mb-0 Админ
-    = link_to "/sidekiq", class: "btn btn-outline-secondary btn-sm", target: "_blank" do
-      i.bi.bi-gear.me-1
-      | Sidekiq
+= render "admin/shared/header", active_tab:
 
-  ul.nav.nav-tabs role="tablist" data-controller="tabs"
-    li.nav-item role="presentation"
-      button.nav-link class=("active" if active_tab == "quotas") type="button" role="tab" data-bs-toggle="tab" data-bs-target="#quotas" aria-controls="quotas" aria-selected="#{active_tab == 'quotas'}"
-        | Квоты
-    li.nav-item role="presentation"
-      button.nav-link class=("active" if active_tab == "clubs") type="button" role="tab" data-bs-toggle="tab" data-bs-target="#clubs" aria-controls="clubs" aria-selected="#{active_tab == 'clubs'}"
-        | Клубы
-    li.nav-item role="presentation"
-      button.nav-link class=("active" if active_tab == "users") type="button" role="tab" data-bs-toggle="tab" data-bs-target="#users" aria-controls="users" aria-selected="#{active_tab == 'users'}"
-        | Пользователи (#{@users.count})
-    li.nav-item role="presentation"
-      button.nav-link class=("active" if active_tab == "statistics") type="button" role="tab" data-bs-toggle="tab" data-bs-target="#statistics" aria-controls="statistics" aria-selected="#{active_tab == 'statistics'}"
-        | Статистика
-    li.nav-item role="presentation"
-      button.nav-link class=("active" if active_tab == "tournaments") type="button" role="tab" data-bs-toggle="tab" data-bs-target="#tournaments" aria-controls="tournaments" aria-selected="#{active_tab == 'tournaments'}"
-        | Турниры (#{@tournaments.size})
-    li.nav-item role="presentation"
-      button.nav-link class=("active" if active_tab == "bot") type="button" role="tab" data-bs-toggle="tab" data-bs-target="#bot" aria-controls="bot" aria-selected="#{active_tab == 'bot'}"
-        | Бот (#{@bot_requests_total_count})
-
-  .tab-content.mt-3
-    #quotas.tab-pane.fade class=("show active" if active_tab == "quotas") role="tabpanel"
-      .card
-        .card-body.p-0
-          .table-responsive
-            table.table.table-hover.align-middle.mb-0
-              thead
-                tr
-                  th #
-                  th Название
-                  th Владелец
-                  th.text-center Турниров
-                  th.text-center style="width: 160px;" Квота турниров
-                  th.text-center style="width: 160px;" Цена
-              tbody
-                - @leagues.each do |league|
-                  tr
-                    td.text-muted= league.id
-                    td= link_to league.name, league_path(league)
-                    td= league.owner.full_name
-                    td.text-center= league.tournaments_count
-                    td.text-center
-                      = form_with url: admin_league_path(league), method: :patch, scope: :league,
-                          data: { controller: "admin-quota", turbo: true } do |f|
-                        = f.number_field :tournaments_quota,
-                            value: league.tournaments_quota,
-                            min: 1, max: 999,
-                            class: "form-control form-control-sm text-center",
-                            style: "width: 80px; display: inline-block;",
-                            data: { action: "change->admin-quota#save", "admin-quota-target": "input" }
-                        span.ms-2.text-success.d-none data-admin-quota-target="saved" ✓
-                    td.text-center
-                      = form_with url: admin_league_path(league), method: :patch, scope: :league,
-                          data: { controller: "admin-quota", turbo: true } do |f|
-                        = f.number_field :price,
-                            value: league.price,
-                            min: 0,
-                            class: "form-control form-control-sm text-center",
-                            style: "width: 90px; display: inline-block;",
-                            data: { action: "change->admin-quota#save", "admin-quota-target": "input" }
-                        span.ms-2.text-success.d-none data-admin-quota-target="saved" ✓
-
-    #clubs.tab-pane.fade class=("show active" if active_tab == "clubs") role="tabpanel"
-      .card.mb-4
-        .card-body
-          = form_with url: admin_clubs_path, scope: :club, class: "row g-3 align-items-end" do |f|
-            .col-md-4
-              = f.label :name, "Название", class: "form-label"
-              = f.text_field :name, class: "form-control", required: true
-            .col-md-4
-              = f.label :address, "Адрес", class: "form-label"
-              = f.text_field :address, class: "form-control"
-            .col-md-3
-              = f.label :logo, "Логотип", class: "form-label"
-              = f.file_field :logo, class: "form-control", accept: "image/*"
-            .col-md-1
-              = f.submit "Создать", class: "btn btn-primary w-100"
-      - if @clubs.any?
-        .card
-          .card-body.p-0
-            .table-responsive
-              table.table.table-hover.align-middle.mb-0
-                thead
-                  tr
-                    th Название
-                    th Адрес
-                tbody
-                  - @clubs.each do |club|
-                    tr
-                      td= link_to club.name, club_path(club)
-                      td= club.address.presence || "—"
-      - else
-        p.text-muted Клубов пока нет.
-
-    #users.tab-pane.fade class=("show active" if active_tab == "users") role="tabpanel"
-      .card
-        .card-body.p-0
-          .table-responsive
-            table.table.table-hover.align-middle.mb-0
-              thead
-                tr
-                  th #
-                  th Имя
-                  th Email
-                  th Пол
-                  th Зарегистрирован
-              tbody
-                - @users.each do |user|
-                  tr
-                    td.text-muted= user.id
-                    td= link_to user.full_name, user_path(user)
-                    td= user.email
-                    td= user.gender_male? ? "М" : "Ж"
-                    td= l(user.created_at, format: :short)
-
-    #statistics.tab-pane.fade class=("show active" if active_tab == "statistics") role="tabpanel"
-      .d-flex.flex-wrap.gap-2.mb-3
-        - Admin::FinanceStatistics::PRESETS.each do |key, label|
-          = link_to label, admin_leagues_path(tab: "statistics", period: key),
-              class: "btn btn-sm #{@finance.period == key ? "btn-primary" : "btn-outline-secondary"}"
-
-      = form_with url: admin_leagues_path, method: :get, class: "row g-2 align-items-end mb-3" do |f|
-        = hidden_field_tag :tab, "statistics"
-        = hidden_field_tag :period, "custom"
-        .col-6.col-sm-auto
-          = label_tag :from, "С", class: "form-label mb-1"
-          = date_field_tag :from, @finance.from, class: "form-control", required: true
-        .col-6.col-sm-auto
-          = label_tag :to, "По", class: "form-label mb-1"
-          = date_field_tag :to, @finance.to, class: "form-control", required: true
-        .col-12.col-sm-auto
-          = f.submit "Показать", class: "btn btn-primary"
-
-      p.text-muted.small.mb-3
-        | Доход лиги — число турниров, созданных за период, умноженное на её цену.
-        - if @finance.from && @finance.to
-          |  #{l(@finance.from)} — #{l(@finance.to)}.
-
-      .card
-        .card-body
-          - if @finance.slices.any?
-            .row.align-items-center.g-4
-              .col-lg-5
-                .mx-auto style="max-width: 280px;"
-                  = finance_pie_svg(@finance.slices)
-                .text-center.mt-3
-                  .fs-4.fw-bold= rubles(@finance.total_amount)
-                  .text-muted.small= tournaments_label(@finance.total_count)
-              .col-lg-7
-                .list-group.list-group-flush
-                  - @finance.slices.each_with_index do |slice, index|
-                    .list-group-item.bg-transparent.d-flex.align-items-center.gap-2.px-0
-                      span.flex-shrink-0.rounded-circle aria-hidden="true" style="width: 12px; height: 12px; background: #{finance_pie_color(index)};"
-                      .flex-grow-1
-                        = link_to slice.league.name, league_path(slice.league)
-                        .text-muted.small
-                          = tournaments_label(slice.tournaments_count)
-                          |  · #{number_to_percentage(slice.amount.to_f / @finance.total_amount * 100, precision: 0)}
-                      .fw-semibold.text-nowrap= rubles(slice.amount)
-          - else
-            p.text-muted.mb-0 За выбранный период турниров нет.
-
-    #tournaments.tab-pane.fade class=("show active" if active_tab == "tournaments") role="tabpanel"
-      = form_with url: admin_leagues_path, method: :get, class: "row g-2 align-items-end mb-3" do |f|
-        = hidden_field_tag :tab, "tournaments"
-        .col-6.col-sm-auto
-          = label_tag :tournament_id, "ID", class: "form-label mb-1"
-          = number_field_tag :tournament_id, params[:tournament_id], class: "form-control", min: 1, style: "width: 120px;"
-        .col-12.col-md-4
-          = label_tag :league_id, "Лига", class: "form-label mb-1"
-          = select_tag :league_id,
-              options_from_collection_for_select(@leagues, :id, :name, params[:league_id].presence),
-              include_blank: "Все",
-              class: "form-select"
-        .col-12.col-md-3
-          = label_tag :tournament_status, "Статус", class: "form-label mb-1"
-          = select_tag :tournament_status,
-              options_for_select(tournament_statuses, params[:tournament_status].presence),
-              include_blank: "Все",
-              class: "form-select"
-        .col-auto
-          = f.submit "Найти", class: "btn btn-primary"
-        - if tournaments_filtered
-          .col-auto
-            = link_to "Сбросить", admin_leagues_path(tab: "tournaments"), class: "btn btn-outline-secondary"
-
-      p.text-muted.small.mb-3
-        | Смена статуса записывается напрямую: очки не начисляются и участники не уведомляются.
-
-      - if @tournaments.any?
-        .card
-          .card-body.p-0
-            .table-responsive
-              table.table.table-hover.align-middle.mb-0
-                thead
-                  tr
-                    th #
-                    th Название
-                    th Лига
-                    th Даты
-                    th Статус
-                tbody
-                  - @tournaments.each do |tournament|
-                    tr
-                      td.text-muted= tournament.id
-                      td= link_to tournament.name, tournament_path(tournament)
-                      td= link_to tournament.league.name, league_path(tournament.league)
-                      td= tournament_date_range(tournament)
-                      td
-                        = form_with model: tournament, url: admin_tournament_path(tournament), method: :patch,
-                            data: { controller: "admin-quota", turbo: true } do |f|
-                          = f.select :status, tournament_statuses, {},
-                              class: "form-select form-select-sm",
-                              style: "width: 160px; display: inline-block;",
-                              data: { action: "change->admin-quota#save", "admin-quota-target": "input" }
-                          span.ms-2.text-success.d-none data-admin-quota-target="saved" ✓
-      - elsif tournaments_filtered
-        p.text-muted Ничего не найдено.
-      - else
-        p.text-muted Турниров пока нет.
-
-    #bot.tab-pane.fade class=("show active" if active_tab == "bot") role="tabpanel"
-      .d-flex.flex-wrap.justify-content-between.align-items-center.gap-2.mb-3
-        p.text-muted.small.mb-0
-          | Лог всех запросов Telegram-бота. Время отображается в UTC+3.
-        - if @bot_requests_total_count.positive?
-          = button_to "Очистить лог",
-              clear_bot_requests_admin_leagues_path,
-              method: :delete,
-              class: "btn btn-outline-danger btn-sm",
-              form: { data: { turbo_confirm: "Удалить все записи лога бота?" } }
-      - if @bot_requests.any?
-        .card
-          .card-body.p-0
-            .table-responsive
-              table.table.table-hover.align-middle.mb-0
-                thead
-                  tr
-                    th #
-                    th Дата (UTC+3)
-                    th Действие
-                    th Пользователь
-                    th Сообщение
-                    th.text-end
-                tbody
-                  - @bot_requests.each do |request|
-                    tr
-                      td.text-muted= request.id
-                      td= request.requested_at.in_time_zone("Moscow").strftime("%d.%m.%Y %H:%M:%S")
-                      td= request.action
-                      td
-                        = request.display_user_name
-                        - if request.username_handle.present? && request.display_user_name != request.username_handle
-                          .text-muted.small= request.username_handle
-                      td= request.message_text.presence || "—"
-                      td.text-end
-                        = button_to "Удалить",
-                            bot_request_admin_leagues_path(request, tab: "bot", bot_page: @bot_requests_current_page),
-                            method: :delete,
-                            class: "btn btn-outline-danger btn-sm",
-                            form: { data: { turbo_confirm: "Удалить эту запись лога?" } }
-        - if @bot_requests_total_pages > 1
-          nav.mt-3 aria-label="Пагинация запросов бота"
-            ul.pagination.pagination-sm.mb-0
-              li.page-item class=("disabled" if @bot_requests_current_page <= 1)
-                - if @bot_requests_current_page <= 1
-                  span.page-link Назад
-                - else
-                  = link_to "Назад", admin_leagues_path(tab: "bot", bot_page: @bot_requests_current_page - 1), class: "page-link"
-              li.page-item.disabled
-                span.page-link
-                  | Страница #{@bot_requests_current_page} из #{@bot_requests_total_pages}
-              li.page-item class=("disabled" if @bot_requests_current_page >= @bot_requests_total_pages)
-                - if @bot_requests_current_page >= @bot_requests_total_pages
-                  span.page-link Вперёд
-                - else
-                  = link_to "Вперёд", admin_leagues_path(tab: "bot", bot_page: @bot_requests_current_page + 1), class: "page-link"
-      - else
-        p.text-muted Запросов пока нет.
+.container.pb-4
+  .card
+    .card-body.p-0
+      .table-responsive
+        table.table.table-hover.align-middle.mb-0
+          thead
+            tr
+              th #
+              th Название
+              th Владелец
+              th.text-center Турниров
+              th.text-center style="width: 160px;" Квота турниров
+              th.text-center style="width: 160px;" Цена
+          tbody
+            - @leagues.each do |league|
+              tr
+                td.text-muted= league.id
+                td= link_to league.name, league_path(league)
+                td= league.owner.full_name
+                td.text-center= league.tournaments_count
+                td.text-center
+                  = form_with url: admin_league_path(league), method: :patch, scope: :league,
+                      data: { controller: "admin-quota", turbo: true } do |f|
+                    = f.number_field :tournaments_quota,
+                        value: league.tournaments_quota,
+                        min: 1, max: 999,
+                        class: "form-control form-control-sm text-center",
+                        style: "width: 80px; display: inline-block;",
+                        data: { action: "change->admin-quota#save", "admin-quota-target": "input" }
+                    span.ms-2.text-success.d-none data-admin-quota-target="saved" ✓
+                td.text-center
+                  = form_with url: admin_league_path(league), method: :patch, scope: :league,
+                      data: { controller: "admin-quota", turbo: true } do |f|
+                    = f.number_field :price,
+                        value: league.price,
+                        min: 0,
+                        class: "form-control form-control-sm text-center",
+                        style: "width: 90px; display: inline-block;",
+                        data: { action: "change->admin-quota#save", "admin-quota-target": "input" }
+                    span.ms-2.text-success.d-none data-admin-quota-target="saved" ✓

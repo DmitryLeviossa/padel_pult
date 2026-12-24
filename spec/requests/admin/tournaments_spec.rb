@@ -8,12 +8,12 @@ RSpec.describe "Admin tournaments", type: :request do
   let!(:tournament) { create(:tournament, league: league, name: "Весенний кубок") }
   let!(:other_tournament) { create(:tournament, league: other_league, name: "Осенний кубок") }
 
-  describe "GET /admin/leagues?tab=tournaments" do
+  describe "GET /admin/tournaments" do
     context "as admin" do
       before { sign_in admin }
 
       it "lists tournaments" do
-        get admin_leagues_path(tab: "tournaments")
+        get admin_tournaments_path
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Турниры")
@@ -24,7 +24,7 @@ RSpec.describe "Admin tournaments", type: :request do
       end
 
       it "filters by tournament id" do
-        get admin_leagues_path(tab: "tournaments", tournament_id: tournament.id)
+        get admin_tournaments_path(tournament_id: tournament.id)
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Весенний кубок")
@@ -32,7 +32,7 @@ RSpec.describe "Admin tournaments", type: :request do
       end
 
       it "filters by league" do
-        get admin_leagues_path(tab: "tournaments", league_id: other_league.id)
+        get admin_tournaments_path(league_id: other_league.id)
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Осенний кубок")
@@ -43,7 +43,7 @@ RSpec.describe "Admin tournaments", type: :request do
         tournament.update_column(:status, "active")
         other_tournament.update_column(:status, "draft")
 
-        get admin_leagues_path(tab: "tournaments", tournament_status: "active")
+        get admin_tournaments_path(tournament_status: "active")
 
         expect(response).to have_http_status(:ok)
         expect(response.body).to include("Весенний кубок")
@@ -55,7 +55,7 @@ RSpec.describe "Admin tournaments", type: :request do
       before { sign_in other }
 
       it "redirects to root" do
-        get admin_leagues_path(tab: "tournaments")
+        get admin_tournaments_path
         expect(response).to redirect_to(root_path)
       end
     end

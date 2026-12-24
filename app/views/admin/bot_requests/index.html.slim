@@ -1,0 +1,65 @@
+- content_for :title, "Админ"
+- active_tab = :bot
+
+= render "admin/shared/header", active_tab:
+
+.container.pb-4
+  .d-flex.flex-wrap.justify-content-between.align-items-center.gap-2.mb-3
+    p.text-muted.small.mb-0
+      | Лог всех запросов Telegram-бота. Время отображается в UTC+3.
+    - if @admin_bot_requests_count.positive?
+      = button_to "Очистить лог",
+          clear_admin_bot_requests_path,
+          method: :delete,
+          class: "btn btn-outline-danger btn-sm",
+          form: { data: { turbo_confirm: "Удалить все записи лога бота?" } }
+
+  - if @bot_requests.any?
+    .card
+      .card-body.p-0
+        .table-responsive
+          table.table.table-hover.align-middle.mb-0
+            thead
+              tr
+                th #
+                th Дата (UTC+3)
+                th Действие
+                th Пользователь
+                th Сообщение
+                th.text-end
+            tbody
+              - @bot_requests.each do |request|
+                tr
+                  td.text-muted= request.id
+                  td= request.requested_at.in_time_zone("Moscow").strftime("%d.%m.%Y %H:%M:%S")
+                  td= request.action
+                  td
+                    = request.display_user_name
+                    - if request.username_handle.present? && request.display_user_name != request.username_handle
+                      .text-muted.small= request.username_handle
+                  td= request.message_text.presence || "—"
+                  td.text-end
+                    = button_to "Удалить",
+                        admin_bot_request_path(request, bot_page: @bot_requests_current_page),
+                        method: :delete,
+                        class: "btn btn-outline-danger btn-sm",
+                        form: { data: { turbo_confirm: "Удалить эту запись лога?" } }
+
+    - if @bot_requests_total_pages > 1
+      nav.mt-3 aria-label="Пагинация запросов бота"
+        ul.pagination.pagination-sm.mb-0
+          li.page-item class=("disabled" if @bot_requests_current_page <= 1)
+            - if @bot_requests_current_page <= 1
+              span.page-link Назад
+            - else
+              = link_to "Назад", admin_bot_requests_path(bot_page: @bot_requests_current_page - 1), class: "page-link"
+          li.page-item.disabled
+            span.page-link
+              | Страница #{@bot_requests_current_page} из #{@bot_requests_total_pages}
+          li.page-item class=("disabled" if @bot_requests_current_page >= @bot_requests_total_pages)
+            - if @bot_requests_current_page >= @bot_requests_total_pages
+              span.page-link Вперёд
+            - else
+              = link_to "Вперёд", admin_bot_requests_path(bot_page: @bot_requests_current_page + 1), class: "page-link"
+  - else
+    p.text-muted Запросов пока нет.

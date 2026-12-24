@@ -1,5 +1,10 @@
-class Admin::TournamentsController < ApplicationController
-  before_action :require_admin!
+class Admin::TournamentsController < Admin::BaseController
+  def index
+    @tournament_statuses = [["Черновик", "draft"], ["Регистрация", "registration"], ["Активный", "active"], ["Завершён", "completed"], ["Отменён", "cancelled"]]
+    @tournaments_filtered = params[:tournament_id].present? || params[:league_id].present? || params[:tournament_status].present?
+    @leagues = League.order(:name)
+    @tournaments = filtered_tournaments
+  end
 
   def update
     tournament = Tournament.find(params[:id])
@@ -15,11 +20,17 @@ class Admin::TournamentsController < ApplicationController
 
   private
 
-  def require_admin!
-    redirect_to root_path, alert: "Нет доступа." unless current_user&.id == 1
-  end
-
   def tournament_params
     params.require(:tournament).permit(:status)
+  end
+
+  def filtered_tournaments
+    scope = Tournament.includes(:league).order(id: :desc)
+    scope = scope.where(id: params[:tournament_id]) if params[:tournament_id].present?
+    scope = scope.where(league_id: params[:league_id]) if params[:league_id].present?
+    if params[:tournament_status].present?
+      scope = Tournament.statuses.key?(params[:tournament_status]) ? scope.where(status: params[:tournament_status]) : scope.none
+    end
+    scope
   end
 end
