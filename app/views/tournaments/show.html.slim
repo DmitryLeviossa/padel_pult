@@ -2,35 +2,63 @@
   .d-flex.justify-content-between.align-items-center.mb-4
     h1.mb-0= @tournament.name
     .d-flex.gap-2
-      - if @tournament.draft? && @tournament.league.owner == current_user
-        = link_to edit_tournament_path(@tournament), class: "btn btn-outline-primary btn-sm", title: "Редактировать", data: { bs_toggle: "tooltip" } do
-          i.bi.bi-pencil
-        = button_to open_registration_tournament_path(@tournament), method: :post, class: "btn btn-outline-success btn-sm", title: "Открыть регистрацию", data: { bs_toggle: "tooltip" } do
-          i.bi.bi-person-check
-      - if @tournament.registration? && @tournament.league.owner == current_user
-        = link_to edit_tournament_path(@tournament), class: "btn btn-outline-primary btn-sm", title: "Редактировать", data: { bs_toggle: "tooltip" } do
-          i.bi.bi-pencil
-        = button_to activate_tournament_path(@tournament), method: :post, class: "btn btn-success btn-sm", title: "Активировать турнир", data: { bs_toggle: "tooltip" }, form: { data: { turbo_confirm: "После активации турнира редактирование турнира и управление парами будут недоступны. Продолжить?" } } do
-          i.bi.bi-play-fill
-        = button_to cancel_tournament_path(@tournament), method: :post, class: "btn btn-outline-danger btn-sm", title: "Отменить турнир", data: { bs_toggle: "tooltip" }, form: { data: { turbo_confirm: "Вы уверены, что хотите отменить этот турнир? Все зарегистрированные участники получат уведомление." } } do
-          i.bi.bi-x-circle
-      - if !@tournament.completed? && @tournament.league.owner == current_user
-        = link_to fill_results_tournament_path(@tournament), class: "btn btn-primary btn-sm", title: "Заполнить результаты", data: { bs_toggle: "tooltip" } do
-          i.bi.bi-clipboard-check
-      - if @tournament.completed? && @tournament.league.owner == current_user
-        = link_to edit_placements_tournament_path(@tournament), class: "btn btn-outline-primary btn-sm", title: "Редактировать места", data: { bs_toggle: "tooltip" } do
-          i.bi.bi-pencil-square
-      - if @tournament.active? || @tournament.completed?
-        = link_to online_tournament_path(@tournament), class: "btn btn-outline-info btn-sm", title: "Онлайн трансляция", target: "_blank", data: { bs_toggle: "tooltip" } do
-          i.bi.bi-broadcast
       - if @tournament.league.owner == current_user
-        - if @tournament.brackets.any?
-          = button_to send_cards_to_telegram_tournament_path(@tournament), method: :post, class: "btn btn-outline-info btn-sm", title: "Отправить группы и сетки в Telegram", data: { bs_toggle: "tooltip" }, form: { data: { turbo_confirm: "Отправить все группы и сетки одним сообщением в Telegram?" } } do
-            i.bi.bi-telegram
-        = link_to copy_tournament_path(@tournament), class: "btn btn-outline-secondary btn-sm", title: "Использовать как шаблон", data: { bs_toggle: "tooltip" } do
-          i.bi.bi-copy
-        = button_to tournament_path(@tournament), method: :delete, class: "btn btn-outline-danger btn-sm", title: "Удалить турнир", data: { bs_toggle: "tooltip" }, form: { data: { turbo_confirm: "Вы уверены, что хотите удалить этот турнир? Это действие необратимо." } } do
-          i.bi.bi-trash
+        .dropdown
+          button.btn.btn-outline-secondary.btn-sm type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Действия турнира" data-bs-placement="bottom"
+            i.bi.bi-three-dots-vertical
+          ul.dropdown-menu.dropdown-menu-end
+            - if @tournament.draft? || @tournament.registration?
+              li
+                = link_to edit_tournament_path(@tournament), class: "dropdown-item" do
+                  i.bi.bi-pencil.me-2
+                  | Редактировать
+            - if @tournament.draft?
+              li
+                = link_to open_registration_tournament_path(@tournament), class: "dropdown-item text-success", data: { turbo_method: :post } do
+                  i.bi.bi-person-check.me-2
+                  | Открыть регистрацию
+            - if @tournament.registration?
+              li
+                = link_to activate_tournament_path(@tournament), class: "dropdown-item text-success", data: { turbo_method: :post, turbo_confirm: "После активации турнира редактирование турнира и управление парами будут недоступны. Продолжить?" } do
+                  i.bi.bi-play-fill.me-2
+                  | Активировать турнир
+              li
+                = link_to cancel_tournament_path(@tournament), class: "dropdown-item text-danger", data: { turbo_method: :post, turbo_confirm: "Вы уверены, что хотите отменить этот турнир? Все зарегистрированные участники получат уведомление." } do
+                  i.bi.bi-x-circle.me-2
+                  | Отменить турнир
+            - if !@tournament.completed?
+              li
+                = link_to fill_results_tournament_path(@tournament), class: "dropdown-item" do
+                  i.bi.bi-clipboard-check.me-2
+                  | Заполнить результаты
+            - if @tournament.completed?
+              li
+                = link_to edit_placements_tournament_path(@tournament), class: "dropdown-item" do
+                  i.bi.bi-pencil-square.me-2
+                  | Редактировать места
+            - if @tournament.active? || @tournament.completed?
+              li
+                = link_to online_tournament_path(@tournament), class: "dropdown-item", target: "_blank", rel: "noopener" do
+                  i.bi.bi-broadcast.me-2
+                  | Онлайн трансляция
+            - if @tournament.brackets.any?
+              li
+                = link_to send_cards_to_telegram_tournament_path(@tournament), class: "dropdown-item", data: { turbo_method: :post, turbo_confirm: "Отправить все группы и сетки одним сообщением в Telegram?" } do
+                  i.bi.bi-telegram.me-2
+                  | Отправить в Telegram
+            li
+              = link_to copy_tournament_path(@tournament), class: "dropdown-item" do
+                i.bi.bi-copy.me-2
+                | Использовать как шаблон
+            li
+              hr.dropdown-divider
+            li
+              = link_to tournament_path(@tournament), class: "dropdown-item text-danger", data: { turbo_method: :delete, turbo_confirm: "Вы уверены, что хотите удалить этот турнир? Это действие необратимо." } do
+                i.bi.bi-trash.me-2
+                | Удалить турнир
+      - if (@tournament.active? || @tournament.completed?) && @tournament.league.owner != current_user
+        = link_to online_tournament_path(@tournament), class: "btn btn-outline-info btn-sm", title: "Онлайн трансляция", target: "_blank", rel: "noopener", data: { bs_toggle: "tooltip" } do
+          i.bi.bi-broadcast
       = link_to league_path(@tournament.league), class: "btn btn-outline-secondary btn-sm", title: @tournament.league.name, data: { bs_toggle: "tooltip" } do
         i.bi.bi-arrow-left
 
