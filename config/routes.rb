@@ -86,6 +86,7 @@ Rails.application.routes.draw do
       post :open_registration
       post :activate
       post :cancel
+      post :send_cards_to_telegram
       get :fill_results
       patch :complete
       get :edit_placements

@@ -1,9 +1,9 @@
 class TournamentsController < ApplicationController
   before_action :set_league, only: [ :new, :create ]
-  before_action :set_tournament, only: [ :show, :edit, :update, :destroy, :open_registration, :activate, :cancel, :fill_results, :complete, :edit_placements, :update_placements, :online, :auto_assign_pairs, :assign_group_pairs, :seed_bracket, :copy ]
+  before_action :set_tournament, only: [ :show, :edit, :update, :destroy, :open_registration, :activate, :cancel, :fill_results, :complete, :edit_placements, :update_placements, :online, :auto_assign_pairs, :assign_group_pairs, :seed_bracket, :copy, :send_cards_to_telegram ]
   before_action :set_tournament_share_metadata, only: [ :show, :online ]
   before_action :authorize_owner!, only: [ :new, :create ]
-  before_action :authorize_tournament_owner!, only: [ :edit, :update, :destroy, :open_registration, :activate, :cancel, :fill_results, :complete, :edit_placements, :update_placements, :auto_assign_pairs, :assign_group_pairs, :seed_bracket, :copy ]
+  before_action :authorize_tournament_owner!, only: [ :edit, :update, :destroy, :open_registration, :activate, :cancel, :fill_results, :complete, :edit_placements, :update_placements, :auto_assign_pairs, :assign_group_pairs, :seed_bracket, :copy, :send_cards_to_telegram ]
   skip_before_action :authenticate_user!, only: [ :online ]
 
   def index
@@ -248,6 +248,27 @@ class TournamentsController < ApplicationController
     redirect_to tournament_path(@tournament), notice: "Сетка заполнена."
   rescue ActiveRecord::RecordNotFound
     redirect_to tournament_path(@tournament), alert: "Не удалось заполнить сетку: неверная структура турнира."
+  end
+
+  def send_cards_to_telegram
+    setting = @tournament.league.league_telegram_setting
+    unless setting&.chat_id.present?
+      redirect_to tournament_path(@tournament), alert: "Telegram не настроен для этой лиги."
+      return
+    end
+
+    if @tournament.brackets.none?
+      redirect_to tournament_path(@tournament), alert: "В турнире пока нет групп или сеток для отправки."
+      return
+    end
+
+    if @tournament.brackets.count > TelegramBotService::MEDIA_GROUP_MAX_ITEMS
+      redirect_to tournament_path(@tournament), alert: "За один раз можно отправить не более #{TelegramBotService::MEDIA_GROUP_MAX_ITEMS} изображений."
+      return
+    end
+
+    deliver_cards_to_telegram(@tournament.id)
+    redirect_to tournament_path(@tournament), notice: "Отправка групп и сеток в Telegram запущена."
   end
 
   def complete
@@ -637,5 +658,15 @@ class TournamentsController < ApplicationController
     end
 
     base
+  end
+
+  def deliver_cards_to_telegram(tournament_id)
+    Thread.new do
+      ActiveRecord::Base.connection_pool.with_connection do
+        SendTournamentCardsJob.perform_now(tournament_id)
+      end
+    rescue => e
+      Rails.logger.error "SendTournamentCardsJob failed for tournament #{tournament_id}: #{e.message}"
+    end
   end
 end
