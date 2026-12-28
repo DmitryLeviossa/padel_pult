@@ -5,7 +5,7 @@ module Tournaments
     end
 
     def call
-      if @tournament.americano?
+      if @tournament.individual_rotation?
         ActiveRecord::Base.transaction do
           Tournaments::Matches::AmericanoGenerator.new(@tournament).call
           @tournament.active!

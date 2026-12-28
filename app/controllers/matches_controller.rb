@@ -29,7 +29,7 @@ class MatchesController < ApplicationController
       if was_completed
         Tournaments::Matches::AdvanceWinnerService.new(@match).call if needs_winner_advance?
         Tournaments::Matches::StartBracketService.new(@match.tournament).call if @match.tournament.mixed? && @match.group_stage?
-        recalculate_americano_scores if @match.tournament.americano?
+        recalculate_americano_scores if @match.tournament.individual_rotation?
       else
         case @match.tournament.type
         when "olympic"
@@ -38,7 +38,7 @@ class MatchesController < ApplicationController
           Tournaments::Matches::AdvanceOlympicLoserService.new(@match).call
         when "mixed"
           handle_mixed_match_completion
-        when "americano"
+        when "americano", "mexicano"
           Tournaments::Matches::AmericanoScoreService.new(@match).call
         end
       end
@@ -183,7 +183,7 @@ class MatchesController < ApplicationController
   def build_match_attrs
     sets = match_params[:match_sets_attributes]&.values || []
 
-    if @match.tournament.americano?
+    if @match.tournament.individual_rotation?
       pair1_total = sets.sum { |s| s[:pair1_score].to_i }
       pair2_total = sets.sum { |s| s[:pair2_score].to_i }
       winner_id = pair1_total >= pair2_total ? @match.pair1_id : @match.pair2_id

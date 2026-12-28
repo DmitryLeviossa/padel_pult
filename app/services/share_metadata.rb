@@ -3,13 +3,6 @@ class ShareMetadata
   APP_DESCRIPTION = "Пульт для лиг и турниров по паделу: регистрация, сетка, счёт и экран в клубе."
   DESCRIPTION_LIMIT = 200
 
-  TYPE_LABELS = {
-    "olympic" => "Олимпийский",
-    "round_robin" => "Круговой",
-    "mixed" => "Смешанный",
-    "americano" => "Американо"
-  }.freeze
-
   STATUS_LABELS = {
     "draft" => "Черновик",
     "registration" => "Регистрация",
@@ -76,7 +69,7 @@ class ShareMetadata
       "Лига «#{tournament.league.name}»",
       tournament.club&.name,
       ApplicationController.helpers.tournament_date_range(tournament),
-      TYPE_LABELS.fetch(tournament.type, tournament.type),
+      Tournament::TYPE_LABELS.fetch(tournament.type, tournament.type),
       STATUS_LABELS.fetch(tournament.status, tournament.status)
     ].compact_blank
 

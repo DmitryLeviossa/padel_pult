@@ -36,15 +36,15 @@
 
   .col-md-3
     = f.label :type, "Тип", class: "form-label"
-    = f.select :type, Tournament.types.keys.map { |tp| [{ "olympic" => "Олимпийский", "round_robin" => "Круговой", "mixed" => "Смешанный", "americano" => "Американо" }.fetch(tp, tp), tp] }, {}, class: "form-select #{"is-invalid" if tournament.errors[:type].any?}", disabled: tournament.type_locked?, data: { tournament_type_select: true, action: "change->tournament-type#toggle" }
+    = f.select :type, Tournament.types.keys.map { |tp| [Tournament::TYPE_LABELS.fetch(tp, tp), tp] }, {}, class: "form-select #{"is-invalid" if tournament.errors[:type].any?}", disabled: tournament.type_locked?, data: { tournament_type_select: true, action: "change->tournament-type#toggle" }
     - if tournament.errors[:type].any?
       .invalid-feedback= tournament.errors[:type].first
     - elsif tournament.type_locked?
       small.form-text.text-muted Тип нельзя изменить после активации турнира
 
-  .col-12(data-tournament-type-target="americanoConfig" class=("d-none" unless tournament.americano?))
+  .col-12(data-tournament-type-target="americanoConfig" class=("d-none" unless tournament.individual_rotation?))
     hr
-    h5.mb-3 Настройки американо
+    h5.mb-3 Настройки американо / мексикано
     .row.g-3
       .col-md-4
         = f.label :rounds_count, "Количество раундов", class: "form-label"

@@ -90,5 +90,29 @@ RSpec.describe Tournaments::Matches::AmericanoScoreService do
       expect(tp1.reload.total_score).to eq(22)
       expect(tp3.reload.total_score).to eq(14)
     end
+
+    it "works for mexicano tournaments too" do
+      mexicano = create(:tournament, :active, type: :mexicano, league: league, rounds_count: 1)
+      mx_tp1 = create(:tournament_participant, tournament: mexicano, league_user: lu1)
+      create(:tournament_participant, tournament: mexicano, league_user: lu2)
+      create(:tournament_participant, tournament: mexicano, league_user: lu3)
+      create(:tournament_participant, tournament: mexicano, league_user: lu4)
+      mx_pair1 = create(:pair, tournament: mexicano, player1: lu1, player2: lu2)
+      mx_pair2 = create(:pair, tournament: mexicano, player1: lu3, player2: lu4)
+      mx_bracket = mexicano.brackets.find_or_create_by!(bracket_type: "bracket", group_number: 0)
+      match = mx_bracket.matches.create!(
+        tournament: mexicano,
+        pair1: mx_pair1,
+        pair2: mx_pair2,
+        round_number: 1,
+        position: 1,
+        status: :completed,
+        winner_id: mx_pair1.id
+      )
+      match.match_sets.create!(set_number: 1, pair1_score: 11, pair2_score: 7)
+
+      described_class.new(match).call
+      expect(mx_tp1.reload.total_score).to eq(11)
+    end
   end
 end

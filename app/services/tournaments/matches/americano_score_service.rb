@@ -9,7 +9,7 @@ module Tournaments
       end
 
       def call
-        return unless @match.tournament.americano?
+        return unless @match.tournament.individual_rotation?
         return unless @match.completed?
 
         pair1_pts = @match.match_sets.sum(:pair1_score)

@@ -3,7 +3,7 @@
     h1.mb-0= "Редактировать места: #{@tournament.name}"
     = link_to "← #{@tournament.name}", tournament_path(@tournament), class: "btn btn-outline-secondary btn-sm"
 
-  - if @tournament.americano?
+  - if @tournament.individual_rotation?
     - if @participants&.any?
       p.text-muted Измените места участников. Очки будут пересчитаны автоматически.
       = form_with url: update_placements_tournament_path(@tournament), method: :patch do |f|

@@ -109,4 +109,14 @@ RSpec.describe Tournaments::Matches::StructureGenerator do
       end
     end
   end
+
+  context "mexicano tournament" do
+    let(:tournament) { create(:tournament, :registration, type: :mexicano, league: league, rounds_count: 1) }
+
+    it "does not pre-create brackets before activation" do
+      run(tournament)
+      expect(tournament.brackets).to be_empty
+      expect(tournament.matches).to be_empty
+    end
+  end
 end

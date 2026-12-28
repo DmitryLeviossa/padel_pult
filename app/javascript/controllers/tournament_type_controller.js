@@ -10,9 +10,10 @@ export default class extends Controller {
   toggle() {
     const select = this.element.querySelector("select[data-tournament-type-select]")
     const type = select?.value
+    const isIndividualRotation = type === "americano" || type === "mexicano"
     this.setVisible(this.mixedConfigTarget, type === "mixed")
     this.setVisible(this.olympicConfigTarget, type === "olympic")
-    this.setVisible(this.americanoConfigTarget, type === "americano")
+    this.setVisible(this.americanoConfigTarget, isIndividualRotation)
     this.setVisible(this.roundRobinConfigTarget, type === "round_robin")
     this.toggleOnlineSlides(type)
   }

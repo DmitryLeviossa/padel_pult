@@ -18,7 +18,7 @@
         = f.select :status_in, Tournament.statuses.keys.map { |s| [{ "draft" => "Черновик", "registration" => "Регистрация", "active" => "Активный", "completed" => "Завершён", "cancelled" => "Отменён" }.fetch(s, s), s] }.reject { |_, s| s == "draft" }, {}, class: "form-select", multiple: true
       .col-md-2
         label.form-label Тип
-        = f.select :type_eq, [["", ""]] + Tournament.types.keys.map { |tp| [{ "olympic" => "Олимпийский", "round_robin" => "Круговой", "mixed" => "Смешанный" }.fetch(tp, tp), tp] }, {}, class: "form-select"
+        = f.select :type_eq, [["", ""]] + Tournament.types.keys.map { |tp| [Tournament::TYPE_LABELS.fetch(tp, tp), tp] }, {}, class: "form-select"
       .col-md-1
         = link_to "Сбросить", tournaments_path(scope: @scope), class: "btn btn-outline-secondary w-100"
 
@@ -45,7 +45,7 @@
                       - if tournament.club.present?
                         small.text-muted= tournament.club.name
                       small.text-muted= tournament_date_range(tournament)
-                      small.text-muted= { "olympic" => "Олимпийский", "round_robin" => "Круговой", "mixed" => "Смешанный" }.fetch(tournament.type, tournament.type)
+                      small.text-muted= Tournament::TYPE_LABELS.fetch(tournament.type, tournament.type)
                     .d-flex.align-items-center.gap-2
                       - badge_class = { "draft" => "secondary", "registration" => "info", "active" => "success", "completed" => "primary", "cancelled" => "danger" }.fetch(tournament.status, "secondary")
                       span.badge class="bg-#{badge_class}"

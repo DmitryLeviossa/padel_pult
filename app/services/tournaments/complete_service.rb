@@ -7,7 +7,7 @@ module Tournaments
 
     def call
       ActiveRecord::Base.transaction do
-        if @tournament.americano?
+        if @tournament.individual_rotation?
           complete_americano
         else
           complete_pairs_based

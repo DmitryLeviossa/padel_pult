@@ -3,7 +3,7 @@
     h1.mb-0= "Результаты: #{@tournament.name}"
     = link_to "← #{@tournament.name}", tournament_path(@tournament), class: "btn btn-outline-secondary btn-sm"
 
-  - if @tournament.americano?
+  - if @tournament.individual_rotation?
     - if @americano_standings.any?
       p.text-muted Рейтинг рассчитывается автоматически по набранным очкам. Нажмите «Завершить турнир» для подтверждения.
       table.table.table-hover.mb-4

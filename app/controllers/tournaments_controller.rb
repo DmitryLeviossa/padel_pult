@@ -23,7 +23,7 @@ class TournamentsController < ApplicationController
                                     pair1: [ { player1: :user }, { player2: :user } ],
                                     pair2: [ { player1: :user }, { player2: :user } ])
 
-    if @tournament.americano?
+    if @tournament.individual_rotation?
       prepare_americano_data
       return
     end
@@ -213,7 +213,7 @@ class TournamentsController < ApplicationController
   def fill_results
     redirect_to(tournament_path(@tournament), alert: "Заполнить результаты можно только для активного турнира.") and return unless @tournament.active?
 
-    if @tournament.americano?
+    if @tournament.individual_rotation?
       @americano_standings = @tournament.tournament_participants
                                         .includes(league_user: :user)
                                         .order(total_score: :desc, created_at: :asc)
@@ -290,7 +290,7 @@ class TournamentsController < ApplicationController
       return
     end
 
-    if @tournament.americano?
+    if @tournament.individual_rotation?
       @participants = @tournament.tournament_participants
                                  .includes(league_user: :user)
                                  .order(:placement)
@@ -341,7 +341,7 @@ class TournamentsController < ApplicationController
   end
 
   def notify_registered_players_about_cancellation
-    registered_users = if @tournament.americano?
+    registered_users = if @tournament.individual_rotation?
       @tournament.tournament_participants.includes(league_user: :user).map { |p| p.league_user.user }
     else
       @tournament.pairs.includes(player1: :user, player2: :user).flat_map do |pair|

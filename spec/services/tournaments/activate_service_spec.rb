@@ -25,5 +25,23 @@ RSpec.describe Tournaments::ActivateService do
         expect(described_class.new(tournament).call).to be false
       end
     end
+
+    context "when tournament is mexicano" do
+      let(:tournament) { create(:tournament, :registration, league: league, type: :mexicano, rounds_count: 1) }
+
+      before do
+        4.times do
+          league_user = create(:league_user, league: league)
+          create(:tournament_participant, tournament: tournament, league_user: league_user)
+        end
+      end
+
+      it "generates matches and activates tournament" do
+        expect {
+          described_class.new(tournament).call
+        }.to change { tournament.matches.count }.from(0)
+        expect(tournament.reload).to be_active
+      end
+    end
   end
 end

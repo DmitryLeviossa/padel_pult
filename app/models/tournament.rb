@@ -37,15 +37,22 @@
 class Tournament < ApplicationRecord
   self.inheritance_column = nil
   GROUP_LABELS = %w[А Б В Г Д Е Ж З И К Л М Н О П Р С Т У Ф Х Ц Ч Ш Щ Э Ю Я].freeze
+  TYPE_LABELS = {
+    "olympic" => "Олимпийский",
+    "round_robin" => "Круговой",
+    "mixed" => "Смешанный",
+    "americano" => "Американо",
+    "mexicano" => "Мексикано"
+  }.freeze
 
   ONLINE_SLIDES = {
     "standings" => { label: "Таблица результатов", types: %w[round_robin] },
     "rounds" => { label: "Раунды", types: %w[round_robin] },
-    "groups" => { label: "Группы", types: %w[round_robin olympic mixed americano] },
+    "groups" => { label: "Группы", types: %w[round_robin olympic mixed americano mexicano] },
     "main_bracket" => { label: "Основной турнир", types: %w[olympic mixed] },
     "extra_bracket" => { label: "Доп. турнир", types: %w[olympic mixed] },
-    "custom_brackets" => { label: "Дополнительные сетки", types: %w[round_robin olympic mixed americano] },
-    "match_results" => { label: "Результаты матчей", types: %w[round_robin olympic mixed americano] }
+    "custom_brackets" => { label: "Дополнительные сетки", types: %w[round_robin olympic mixed americano mexicano] },
+    "match_results" => { label: "Результаты матчей", types: %w[round_robin olympic mixed americano mexicano] }
   }.freeze
 
   belongs_to :league
@@ -56,14 +63,14 @@ class Tournament < ApplicationRecord
   has_many :tournament_participants, dependent: :destroy
 
   enum :status, { draft: "draft", registration: "registration", active: "active", completed: "completed", cancelled: "cancelled" }
-  enum :type, { olympic: "olympic", round_robin: "round_robin", mixed: "mixed", americano: "americano" }
+  enum :type, { olympic: "olympic", round_robin: "round_robin", mixed: "mixed", americano: "americano", mexicano: "mexicano" }
   enum :ranking_method, { score_delta: "score_delta", by_wins: "by_wins" }
 
   validates :start_date, presence: true
   validates :end_date, presence: true
   validates :groups_count, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :pairs_to_bracket, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
-  validates :rounds_count, numericality: { only_integer: true, greater_than: 0 }, if: :americano?
+  validates :rounds_count, numericality: { only_integer: true, greater_than: 0 }, if: :individual_rotation?
   validates :online_slide_interval,
             numericality: { only_integer: true, greater_than_or_equal_to: 5, less_than_or_equal_to: 120, message: "должно быть целым числом от 5 до 120" }
   validate :end_date_not_before_start_date
@@ -84,6 +91,10 @@ class Tournament < ApplicationRecord
 
   def editable?
     !completed?
+  end
+
+  def individual_rotation?
+    americano? || mexicano?
   end
 
   def type_locked?

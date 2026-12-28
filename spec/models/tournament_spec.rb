@@ -119,6 +119,20 @@ RSpec.describe Tournament, type: :model do
     end
   end
 
+  describe "#individual_rotation?" do
+    it "returns true for americano and mexicano formats" do
+      expect(build(:tournament, type: :americano)).to be_individual_rotation
+      expect(build(:tournament, type: :mexicano)).to be_individual_rotation
+      expect(build(:tournament, type: :olympic)).not_to be_individual_rotation
+    end
+
+    it "requires rounds_count for mexicano tournaments" do
+      tournament = build(:tournament, type: :mexicano, rounds_count: nil)
+      expect(tournament).not_to be_valid
+      expect(tournament.errors[:rounds_count]).to be_present
+    end
+  end
+
   describe "#loser_bracket_slot_labels" do
     let(:league) { create(:league) }
     let(:tournament) do

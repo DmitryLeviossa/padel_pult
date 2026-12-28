@@ -76,7 +76,7 @@
                 td= link_to tournament.name, tournament_path(tournament)
                 td= tournament_date_range(tournament)
                 td= tournament.club&.name || "—"
-                td= { "olympic" => "Олимпийский", "round_robin" => "Круговой", "mixed" => "Смешанный" }.fetch(tournament.type, tournament.type)
+                td= Tournament::TYPE_LABELS.fetch(tournament.type, tournament.type)
                 td
                   - badge_class = { "draft" => "secondary", "registration" => "info", "active" => "success", "completed" => "primary", "cancelled" => "danger" }.fetch(tournament.status, "secondary")
                   span.badge class="bg-#{badge_class}"

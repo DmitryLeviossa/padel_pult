@@ -68,7 +68,7 @@
         dt.col-sm-3 Дата
         dd.col-sm-9= tournament_date_range(@tournament)
         dt.col-sm-3 Тип
-        dd.col-sm-9 Американо
+        dd.col-sm-9= Tournament::TYPE_LABELS.fetch(@tournament.type, @tournament.type)
         dt.col-sm-3 Раундов
         dd.col-sm-9= @tournament.rounds_count
         dt.col-sm-3 Макс. участников
