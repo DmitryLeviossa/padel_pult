@@ -71,6 +71,7 @@ class Tournament < ApplicationRecord
   validate :mixed_config_present, if: :mixed?
   validate :pairs_to_bracket_valid_for_groups, if: :mixed?
   validate :league_quota_available, on: :create
+  validate :type_unchanged_when_active, on: :update
 
   after_create :decrement_league_quota
   after_create :generate_match_structure
@@ -79,6 +80,14 @@ class Tournament < ApplicationRecord
   def all_matches_completed?
     real = matches.where.not(pair1_id: nil, pair2_id: nil)
     real.any? && !real.pending.exists?
+  end
+
+  def editable?
+    !completed?
+  end
+
+  def type_locked?
+    active?
   end
 
   def max_pairs
@@ -185,11 +194,12 @@ class Tournament < ApplicationRecord
   def fill_stage_half(labels, slots, slot_indices)
     half = slot_indices.length / 2
     labels.each_with_index do |label, i|
-      idx = if i < half
-              slot_indices[i]
-            else
-              slot_indices[slot_indices.length - 1 - (i - half)]
-            end
+      idx =
+        if i < half
+          slot_indices[i]
+        else
+          slot_indices[slot_indices.length - 1 - (i - half)]
+        end
       slots[idx] = label if idx
     end
   end
@@ -245,7 +255,15 @@ class Tournament < ApplicationRecord
   end
 
   def structure_params_changed?
+    return false if active? || completed?
+
     saved_changes.keys.any? { |k| %w[max_participants type groups_count pairs_to_bracket loser_bracket].include?(k) }
+  end
+
+  def type_unchanged_when_active
+    return unless active? && type_changed?
+
+    errors.add(:type, "нельзя изменить у активного турнира")
   end
 
   def mixed_config_present

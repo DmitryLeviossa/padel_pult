@@ -7,7 +7,7 @@
           button.btn.btn-outline-secondary.btn-sm type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Действия турнира" data-bs-placement="bottom"
             i.bi.bi-three-dots-vertical
           ul.dropdown-menu.dropdown-menu-end
-            - if @tournament.draft? || @tournament.registration?
+            - if @tournament.editable?
               li
                 = link_to edit_tournament_path(@tournament), class: "dropdown-item" do
                   i.bi.bi-pencil.me-2
@@ -19,7 +19,7 @@
                   | Открыть регистрацию
             - if @tournament.registration?
               li
-                = link_to activate_tournament_path(@tournament), class: "dropdown-item text-success", data: { turbo_method: :post, turbo_confirm: "После активации турнира редактирование турнира и управление участниками будут недоступны. Продолжить?" } do
+                = link_to activate_tournament_path(@tournament), class: "dropdown-item text-success", data: { turbo_method: :post, turbo_confirm: "После активации нельзя будет изменить тип турнира. Продолжить?" } do
                   i.bi.bi-play-fill.me-2
                   | Активировать турнир
               li

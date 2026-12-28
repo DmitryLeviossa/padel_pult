@@ -6,6 +6,7 @@ RSpec.describe "Tournaments", type: :request do
   let(:league) { create(:league, owner: owner) }
   let(:draft_tournament) { create(:tournament, league: league) }
   let(:active_tournament) { create(:tournament, :active, league: league) }
+  let(:completed_tournament) { create(:tournament, :completed, league: league) }
 
   describe "GET /tournaments/:id" do
     context "as owner" do
@@ -21,6 +22,17 @@ RSpec.describe "Tournaments", type: :request do
       it "shows empty pairs message when no pairs registered" do
         get tournament_path(draft_tournament)
         expect(response.body).to include("Пар пока нет.")
+      end
+
+      it "shows the edit action for an active tournament" do
+        get tournament_path(active_tournament)
+        expect(response.body).to include("Редактировать")
+        expect(response.body).to include(edit_tournament_path(active_tournament))
+      end
+
+      it "hides the edit action for a completed tournament" do
+        get tournament_path(completed_tournament)
+        expect(response.body).not_to include(%(href="#{edit_tournament_path(completed_tournament)}"))
       end
     end
 
@@ -235,9 +247,24 @@ RSpec.describe "Tournaments", type: :request do
         expect(response.body).to match(/class="form-check mb-2 d-none"[^>]*data-types="round_robin"|data-types="round_robin"[^>]*class="form-check mb-2 d-none"/)
       end
 
-      it "redirects to tournament for non-draft tournament" do
+      it "returns 200 for active tournament and locks the type field" do
         get edit_tournament_path(active_tournament)
-        expect(response).to redirect_to(tournament_path(active_tournament))
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Редактировать турнир")
+        expect(response.body).to include("Тип нельзя изменить после активации турнира")
+        expect(response.body).to match(/<select[^>]*name="tournament\[type\]"[^>]*disabled|disabled[^>]*name="tournament\[type\]"/)
+      end
+
+      it "returns 200 for cancelled tournament" do
+        cancelled_tournament = create(:tournament, league: league, status: :cancelled)
+        get edit_tournament_path(cancelled_tournament)
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("Редактировать турнир")
+      end
+
+      it "redirects to tournament for completed tournament" do
+        get edit_tournament_path(completed_tournament)
+        expect(response).to redirect_to(tournament_path(completed_tournament))
       end
     end
 
@@ -268,11 +295,25 @@ RSpec.describe "Tournaments", type: :request do
         expect(draft_tournament.reload.name).to eq("Updated Name")
       end
 
-      it "does not update non-draft tournament" do
-        original_name = active_tournament.name
+      it "updates active tournament name" do
         patch tournament_path(active_tournament), params: { tournament: { name: "Changed" } }
         expect(response).to redirect_to(tournament_path(active_tournament))
-        expect(active_tournament.reload.name).to eq(original_name)
+        expect(active_tournament.reload.name).to eq("Changed")
+      end
+
+      it "does not change type of an active tournament" do
+        original_type = active_tournament.type
+        patch tournament_path(active_tournament), params: { tournament: { type: "round_robin", name: "Still Active" } }
+        expect(response).to redirect_to(tournament_path(active_tournament))
+        expect(active_tournament.reload.type).to eq(original_type)
+        expect(active_tournament.name).to eq("Still Active")
+      end
+
+      it "does not update completed tournament" do
+        original_name = completed_tournament.name
+        patch tournament_path(completed_tournament), params: { tournament: { name: "Changed" } }
+        expect(response).to redirect_to(tournament_path(completed_tournament))
+        expect(completed_tournament.reload.name).to eq(original_name)
       end
 
       it "re-renders edit on validation failure" do
@@ -348,7 +389,7 @@ RSpec.describe "Tournaments", type: :request do
     before do
       sign_in owner
 
-      [lu_x, lu_y, lu_z].each do |lu|
+      [ lu_x, lu_y, lu_z ].each do |lu|
         create(:pair, tournament: rr_tournament, player1: lu, player2: create(:league_user, league: league))
       end
 

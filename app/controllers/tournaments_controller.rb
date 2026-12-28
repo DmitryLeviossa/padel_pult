@@ -157,14 +157,14 @@ class TournamentsController < ApplicationController
   end
 
   def edit
-    unless @tournament.draft? || @tournament.registration?
-      redirect_to tournament_path(@tournament), alert: "Редактировать можно только черновик или турнир на регистрации."
+    unless @tournament.editable?
+      redirect_to tournament_path(@tournament), alert: "Завершённый турнир нельзя редактировать."
     end
   end
 
   def update
-    unless @tournament.draft? || @tournament.registration?
-      redirect_to tournament_path(@tournament), alert: "Редактировать можно только черновик или турнир на регистрации."
+    unless @tournament.editable?
+      redirect_to tournament_path(@tournament), alert: "Завершённый турнир нельзя редактировать."
       return
     end
 
@@ -638,12 +638,15 @@ class TournamentsController < ApplicationController
   end
 
   def tournament_params
-    base = params.require(:tournament).permit(
-      :name, :start_date, :end_date, :max_participants, :club_id, :type, :description,
+    permitted = [
+      :name, :start_date, :end_date, :max_participants, :club_id, :description,
       :groups_count, :pairs_to_bracket, :loser_bracket, :rounds_count, :ranking_method,
       :send_match_results_to_telegram, :online_slide_interval,
-      online_slides: Tournament::ONLINE_SLIDES.keys
-    )
+      { online_slides: Tournament::ONLINE_SLIDES.keys }
+    ]
+    permitted << :type unless @tournament&.type_locked?
+
+    base = params.require(:tournament).permit(*permitted)
 
     raw_pp = params.dig(:tournament, :placement_points)
     if raw_pp.is_a?(ActionController::Parameters)

@@ -73,6 +73,39 @@ RSpec.describe Tournament, type: :model do
     end
   end
 
+  describe "editing rules" do
+    let(:league) { create(:league) }
+
+    it "is editable unless completed" do
+      expect(build(:tournament, league: league)).to be_editable
+      expect(build(:tournament, :active, league: league)).to be_editable
+      expect(build(:tournament, :completed, league: league)).not_to be_editable
+    end
+
+    it "locks type only for an active tournament" do
+      expect(build(:tournament, :active, league: league)).to be_type_locked
+      expect(build(:tournament, league: league)).not_to be_type_locked
+      expect(build(:tournament, :completed, league: league)).not_to be_type_locked
+    end
+
+    it "rejects type changes on an active tournament" do
+      tournament = create(:tournament, :active, league: league, type: :olympic)
+
+      expect(tournament.update(type: :round_robin)).to be(false)
+      expect(tournament.errors[:type]).to include("нельзя изменить у активного турнира")
+      expect(tournament.reload.type).to eq("olympic")
+    end
+
+    it "does not regenerate match structure for an active tournament" do
+      tournament = create(:tournament, :active, league: league, type: :olympic, max_participants: 8)
+      match_ids = tournament.matches.pluck(:id)
+
+      tournament.update!(max_participants: 16)
+
+      expect(tournament.matches.pluck(:id)).to match_array(match_ids)
+    end
+  end
+
   describe "ranking_method" do
     it "defaults to score_delta" do
       tournament = build(:tournament)
