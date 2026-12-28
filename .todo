@@ -186,9 +186,9 @@
     {
       "id": "1797934708660",
       "title": "Турнир может быть edited до статуса completed но не все поля могут быть изменены для уже активного турнира",
-      "category": "TODO",
+      "category": "Completed",
       "dueDate": null,
-      "completed": false
+      "completed": true
     },
     {
       "id": "1797934815751",
