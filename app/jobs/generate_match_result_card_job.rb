@@ -1,34 +1,17 @@
 class GenerateMatchResultCardJob < ApplicationJob
   queue_as :default
+  RESULT_CARD_SELECTOR = ".result-card"
 
   def perform(match_id)
     match = Match.includes(tournament: :league, pair1: {}, pair2: {}, match_sets: {}).find(match_id)
     return unless match.completed? && match.pair1.present? && match.pair2.present?
 
-    host = Rails.env.production? ? ENV.fetch("APP_HOST") : "localhost:3000"
-    protocol = Rails.env.production? ? "https" : "http"
-    url = Rails.application.routes.url_helpers.result_card_tournament_match_url(
-      match.tournament_id,
-      match.id,
-      host: host,
-      protocol: protocol,
-      source: 1
-    )
+    urls = result_card_urls(match)
 
     tmp_path = Rails.root.join("tmp", "result_card_#{match.id}_#{Time.current.to_i}.png").to_s
 
     HeadlessBrowser.launch do |browser|
-      HeadlessBrowser.visit(browser, url)
-
-      rect = browser.evaluate(
-        "(() => { const r = document.querySelector('.result-card').getBoundingClientRect(); " \
-        "return { x: r.x, y: r.y, w: r.width, h: r.height }; })()"
-      )
-
-      browser.screenshot(
-        path: tmp_path,
-        clip: { x: rect["x"].to_i, y: rect["y"].to_i, width: rect["w"].to_i, height: rect["h"].to_i }
-      )
+      capture_result_card(browser, urls, tmp_path)
     end
 
     File.open(tmp_path) do |file|
@@ -50,6 +33,61 @@ class GenerateMatchResultCardJob < ApplicationJob
   end
 
   private
+
+  def capture_result_card(browser, urls, tmp_path)
+    last_error = nil
+
+    urls.each do |url|
+      begin
+        HeadlessBrowser.visit(browser, url)
+        rect = result_card_rect(browser)
+        raise "Result card element not found at #{url}" unless rect
+
+        browser.screenshot(
+          path: tmp_path,
+          clip: { x: rect["x"].to_i, y: rect["y"].to_i, width: rect["w"].to_i, height: rect["h"].to_i }
+        )
+        return
+      rescue => e
+        last_error = e
+        Rails.logger.warn("GenerateMatchResultCardJob: failed to render #{url}: #{e.class}: #{e.message}")
+      end
+    end
+
+    raise(last_error || "Failed to render result card")
+  end
+
+  def result_card_rect(browser)
+    browser.evaluate(
+      "(() => { const el = document.querySelector('#{RESULT_CARD_SELECTOR}'); " \
+      "if (!el) return null; const r = el.getBoundingClientRect(); " \
+      "return { x: r.x, y: r.y, w: r.width, h: r.height }; })()"
+    )
+  end
+
+  def result_card_urls(match)
+    protocol = Rails.env.production? ? "https" : "http"
+    result_card_hosts.map do |host|
+      Rails.application.routes.url_helpers.result_card_tournament_match_url(
+        match.tournament_id,
+        match.id,
+        host: host,
+        protocol: protocol,
+        source: 1
+      )
+    end
+  end
+
+  def result_card_hosts
+    return [ "localhost:3000" ] unless Rails.env.production?
+
+    hosts = []
+    hosts << ENV["APP_HOST"].presence
+    hosts << ENV["APP_INTERNAL_HOST"].presence
+    hosts << ENV["HEROKU_APP_HOST"].presence
+    hosts << "#{ENV['HEROKU_APP_NAME']}.herokuapp.com" if ENV["HEROKU_APP_NAME"].present?
+    hosts.compact.uniq
+  end
 
   def broadcast_online_update(tournament)
     data = Tournaments::MatchData.new(tournament)

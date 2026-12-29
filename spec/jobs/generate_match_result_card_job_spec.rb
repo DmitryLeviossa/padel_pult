@@ -65,6 +65,24 @@ RSpec.describe GenerateMatchResultCardJob, type: :job do
         expect { described_class.new.perform(match.id) }.to raise_error(RuntimeError)
       end
 
+      it 'retries rendering with fallback host in production' do
+        prod_env = ActiveSupport::StringInquirer.new("production")
+        allow(Rails).to receive(:env).and_return(prod_env)
+
+        allow(ENV).to receive(:[]).and_call_original
+        allow(ENV).to receive(:[]).with("APP_HOST").and_return("padel-pult.ru")
+        allow(ENV).to receive(:[]).with("APP_INTERNAL_HOST").and_return(nil)
+        allow(ENV).to receive(:[]).with("HEROKU_APP_HOST").and_return("padel-pult-3af205d499d4.herokuapp.com")
+        allow(ENV).to receive(:[]).with("HEROKU_APP_NAME").and_return(nil)
+
+        allow(browser).to receive(:evaluate).and_return(nil, { "x" => 0, "y" => 0, "w" => 500, "h" => 400 })
+
+        expect(browser).to receive(:go_to).with(include("padel-pult.ru")).ordered
+        expect(browser).to receive(:go_to).with(include("padel-pult-3af205d499d4.herokuapp.com")).ordered
+
+        described_class.new.perform(match.id)
+      end
+
       context 'when league has a telegram setting with chat_id' do
         let(:league) { match.tournament.league }
         let!(:tg_setting) do
