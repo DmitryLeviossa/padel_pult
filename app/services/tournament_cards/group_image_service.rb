@@ -113,9 +113,16 @@ module TournamentCards
       cell_is_pair2 = match && match.pair2_id == pair.id
 
       if sets.any?
-        sets.each_with_index do |set, idx|
-          label = cell_is_pair2 ? "#{set.pair2_score}:#{set.pair1_score}" : "#{set.pair1_score}:#{set.pair2_score}"
-          canvas.text(x + COL_SCORE / 2, y + 24 + idx * 16, label, fill: color, size: 13, bold: true, anchor: :middle)
+        labels = sets.map do |set|
+          cell_is_pair2 ? "#{set.pair2_score}:#{set.pair1_score}" : "#{set.pair1_score}:#{set.pair2_score}"
+        end
+        line_height = 16
+        center_y = y + (ROW_H / 2.0)
+
+        labels.each_with_index do |label, idx|
+          offset = (idx - ((labels.size - 1) / 2.0)) * line_height
+          text_y = (center_y + offset).round
+          canvas.text(x + COL_SCORE / 2, text_y, label, fill: color, size: 13, bold: true, anchor: :middle)
         end
       else
         canvas.text(x + COL_SCORE / 2, y + 36, "#{score[0]}/#{score[1]}", fill: color, size: 13, bold: true, anchor: :middle)
