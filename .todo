@@ -284,9 +284,9 @@
     {
       "id": "1798127646937",
       "title": "Миграция S3",
-      "category": "TODO",
+      "category": "Completed",
       "dueDate": null,
-      "completed": false
+      "completed": true
     }
   ]
 }
