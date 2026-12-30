@@ -7,7 +7,6 @@ class GenerateMatchResultCardJob < ApplicationJob
     return unless match.completed? && match.pair1.present? && match.pair2.present?
 
     urls = result_card_urls(match)
-
     tmp_path = Rails.root.join("tmp", "result_card_#{match.id}_#{Time.current.to_i}.png").to_s
 
     HeadlessBrowser.launch do |browser|
